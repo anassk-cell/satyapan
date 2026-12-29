@@ -1,0 +1,627 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { calculateCES } from "./ces";
+import { buildInitialState, DEMO_CITIZEN, DEMO_OFFICER, getDepartmentForCategory } from "./seed-data";
+import { canTransition } from "./state-machine";
+import type {
+  AppNotification,
+  Complaint,
+  ComplaintCategory,
+  ComplaintStatus,
+  PriorityLevel,
+  StoreState,
+  User,
+} from "./types";
+
+const STORAGE_KEY = "satyapan_state_v1";
+
+interface ToastMessage {
+  id: string;
+  title: string;
+  description: string;
+  variant: "success" | "info" | "warning" | "danger";
+}
+
+interface FileComplaintInput {
+  title: string;
+  category: ComplaintCategory;
+  departmentId?: string;
+  description: string;
+  locationAddress: string;
+  ward: string;
+  lat: number;
+  lng: number;
+  photoUrl: string;
+  priority: PriorityLevel;
+}
+
+interface SubmitEvidenceInput {
+  complaintId: string;
+  actionTaken: string;
+  remarks: string;
+  beforePhotoUrl: string;
+  afterPhotoUrl: string;
+  supportingDocName?: string;
+  completedAt: string;
+  gpsDistanceMeters: number;
+  metadataTimestampValid: boolean;
+}
+
+interface StoreContextValue {
+  state: StoreState;
+  hydrated: boolean;
+  toasts: ToastMessage[];
+  dismissToast: (id: string) => void;
+  pushToast: (title: string, description: string, variant?: ToastMessage["variant"]) => void;
+  resetDemoData: () => void;
+  loginCitizen: (user?: User) => void;
+  logoutCitizen: () => void;
+  loginOfficer: (user?: User) => void;
+  logoutOfficer: () => void;
+  fileComplaint: (input: FileComplaintInput) => Complaint;
+  transitionStatus: (
+    complaintId: string,
+    target: ComplaintStatus,
+    actor: string,
+    actorRole: "citizen" | "officer" | "system",
+    details: string
+  ) => { ok: boolean; error?: string };
+  addInternalRemark: (complaintId: string, text: string) => void;
+  submitEvidence: (input: SubmitEvidenceInput) => { ok: boolean; error?: string; cesScore?: number };
+  confirmResolution: (complaintId: string, remarks: string) => { ok: boolean; error?: string };
+  disputeResolution: (
+    complaintId: string,
+    reason: string,
+    remarks: string,
+    supportingPhotoUrl?: string
+  ) => { ok: boolean; error?: string };
+  markNotificationsRead: (role: "citizen" | "officer") => void;
+  getComplaint: (id: string) => Complaint | undefined;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<StoreState>(() => buildInitialState());
+  const [hydrated, setHydrated] = useState(false);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback(
+    (title: string, description: string, variant: ToastMessage["variant"] = "info") => {
+      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [{ id, title, description, variant }, ...prev].slice(0, 4));
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4800);
+    },
+    []
+  );
+
+  // Hydrate from localStorage on client mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as StoreState;
+        if (Array.isArray(parsed.complaints) && parsed.complaints.length > 0) {
+          setState(parsed);
+        }
+      }
+    } catch {
+      // Ignore corrupt localStorage and keep seed state
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  // Persist changes to localStorage
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Storage quota fallback silently ignored
+    }
+  }, [state, hydrated]);
+
+  // Cross-tab synchronization so multi-tab demos update instantly!
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as StoreState;
+          if (Array.isArray(parsed.complaints)) {
+            setState(parsed);
+          }
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const resetDemoData = useCallback(() => {
+    const fresh = buildInitialState();
+    setState(fresh);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    } catch {
+      // ignore
+    }
+    pushToast(
+      "Demo Data Reset",
+      "GRV-2041 and all synthetic records restored to initial demo state.",
+      "info"
+    );
+  }, [pushToast]);
+
+  const loginCitizen = useCallback((user: User = DEMO_CITIZEN) => {
+    setState((prev) => ({ ...prev, currentCitizen: user }));
+  }, []);
+
+  const logoutCitizen = useCallback(() => {
+    setState((prev) => ({ ...prev, currentCitizen: null }));
+  }, []);
+
+  const loginOfficer = useCallback((user: User = DEMO_OFFICER) => {
+    setState((prev) => ({ ...prev, currentOfficer: user }));
+  }, []);
+
+  const logoutOfficer = useCallback(() => {
+    setState((prev) => ({ ...prev, currentOfficer: null }));
+  }, []);
+
+  const getComplaint = useCallback(
+    (id: string) => state.complaints.find((c) => c.id.toUpperCase() === id.toUpperCase()),
+    [state.complaints]
+  );
+
+  const fileComplaint = useCallback(
+    (input: FileComplaintInput): Complaint => {
+      const dept = getDepartmentForCategory(input.category);
+      const nowIso = new Date().toISOString();
+      const slaDeadline = new Date(Date.now() + dept.slaHours * 60 * 60 * 1000).toISOString();
+      const num = state.nextComplaintNumber;
+      const id = `GRV-${num}`;
+      const citizen = state.currentCitizen ?? DEMO_CITIZEN;
+
+      const newComplaint: Complaint = {
+        id,
+        citizenId: citizen.id,
+        citizenName: citizen.name,
+        citizenMobile: citizen.mobile,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        category: input.category,
+        departmentId: input.departmentId || dept.id,
+        departmentName: dept.name,
+        assignedOfficerId: DEMO_OFFICER.id,
+        assignedOfficerName: DEMO_OFFICER.name,
+        ward: input.ward || "Shivajinagar",
+        locationAddress: input.locationAddress.trim(),
+        lat: input.lat,
+        lng: input.lng,
+        photoUrl: input.photoUrl,
+        priority: input.priority,
+        status: "Submitted",
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        slaDeadline,
+        reopenCount: 0,
+        reminderCount: 0,
+        evidences: [],
+        verifications: [],
+        internalRemarks: [],
+        auditLogs: [
+          {
+            id: `AL-${id}-1`,
+            complaintId: id,
+            previousStatus: null,
+            newStatus: "Submitted",
+            actor: citizen.name,
+            actorRole: "citizen",
+            timestamp: nowIso,
+            details: `Complaint registered in ${dept.name} (SLA: ${dept.slaHours}h).`,
+          },
+        ],
+      };
+
+      const notif: AppNotification = {
+        id: `NOTIF-${Date.now()}`,
+        role: "officer",
+        complaintId: id,
+        title: `New Complaint: ${id}`,
+        message: `${newComplaint.title} (${newComplaint.ward}) awaits review.`,
+        timestamp: nowIso,
+        read: false,
+        severity: "info",
+      };
+
+      setState((prev) => ({
+        ...prev,
+        complaints: [newComplaint, ...prev.complaints],
+        notifications: [notif, ...prev.notifications],
+        nextComplaintNumber: prev.nextComplaintNumber + 1,
+      }));
+
+      pushToast(
+        `Complaint ${id} Filed`,
+        `Routed to ${dept.shortName}. SLA deadline set (${dept.slaHours}h).`,
+        "success"
+      );
+
+      return newComplaint;
+    },
+    [state.currentCitizen, state.nextComplaintNumber, pushToast]
+  );
+
+  const transitionStatus = useCallback(
+    (
+      complaintId: string,
+      target: ComplaintStatus,
+      actor: string,
+      actorRole: "citizen" | "officer" | "system",
+      details: string
+    ) => {
+      const existing = state.complaints.find((c) => c.id === complaintId);
+      if (!existing) return { ok: false, error: "Complaint not found." };
+
+      const check = canTransition(existing.status, target, actorRole);
+      if (!check.allowed) {
+        pushToast("Action Blocked by State Machine", check.reason || "Invalid transition.", "danger");
+        return { ok: false, error: check.reason };
+      }
+
+      const nowIso = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        complaints: prev.complaints.map((c) => {
+          if (c.id !== complaintId) return c;
+          return {
+            ...c,
+            status: target,
+            updatedAt: nowIso,
+            auditLogs: [
+              ...c.auditLogs,
+              {
+                id: `AL-${c.id}-${Date.now()}`,
+                complaintId: c.id,
+                previousStatus: c.status,
+                newStatus: target,
+                actor,
+                actorRole,
+                timestamp: nowIso,
+                details,
+              },
+            ],
+          };
+        }),
+      }));
+
+      pushToast(`${complaintId} Updated`, `Status moved to "${target}".`, "info");
+      return { ok: true };
+    },
+    [state.complaints, pushToast]
+  );
+
+  const addInternalRemark = useCallback(
+    (complaintId: string, text: string) => {
+      const officer = state.currentOfficer ?? DEMO_OFFICER;
+      const nowIso = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        complaints: prev.complaints.map((c) => {
+          if (c.id !== complaintId) return c;
+          return {
+            ...c,
+            updatedAt: nowIso,
+            internalRemarks: [
+              ...c.internalRemarks,
+              {
+                id: `RM-${Date.now()}`,
+                actor: officer.name,
+                text: text.trim(),
+                timestamp: nowIso,
+              },
+            ],
+          };
+        }),
+      }));
+      pushToast("Internal Remark Added", `Logged to ${complaintId} history.`, "success");
+    },
+    [state.currentOfficer, pushToast]
+  );
+
+  const submitEvidence = useCallback(
+    (input: SubmitEvidenceInput) => {
+      const existing = state.complaints.find((c) => c.id === input.complaintId);
+      if (!existing) return { ok: false, error: "Complaint not found." };
+
+      const officer = state.currentOfficer ?? DEMO_OFFICER;
+      const nowIso = new Date().toISOString();
+      const ces = calculateCES({
+        beforePhotoUrl: input.beforePhotoUrl,
+        afterPhotoUrl: input.afterPhotoUrl,
+        remarks: input.remarks,
+        actionTaken: input.actionTaken,
+        supportingDocName: input.supportingDocName,
+        gpsDistanceMeters: input.gpsDistanceMeters,
+        metadataTimestampValid: input.metadataTimestampValid,
+        completedAt: input.completedAt,
+        complaintCreatedAt: existing.createdAt,
+      });
+
+      const evidence = {
+        id: `EV-${Date.now().toString().slice(-5)}`,
+        complaintId: existing.id,
+        officerId: officer.id,
+        officerName: officer.name,
+        actionTaken: input.actionTaken,
+        remarks: input.remarks,
+        beforePhotoUrl: input.beforePhotoUrl,
+        afterPhotoUrl: input.afterPhotoUrl,
+        supportingDocName: input.supportingDocName,
+        completedAt: input.completedAt,
+        submittedAt: nowIso,
+        gpsDistanceMeters: input.gpsDistanceMeters,
+        metadataTimestampValid: input.metadataTimestampValid,
+        ces,
+      };
+
+      const citizenNotif: AppNotification = {
+        id: `NOTIF-${Date.now()}`,
+        role: "citizen",
+        complaintId: existing.id,
+        title: `Verify Resolution: ${existing.id}`,
+        message: `Evidence uploaded (CES ${ces.score}/100). Please confirm or dispute the fix.`,
+        timestamp: nowIso,
+        read: false,
+        severity: ces.band === "Low" ? "danger" : "warning",
+      };
+
+      setState((prev) => ({
+        ...prev,
+        complaints: prev.complaints.map((c) => {
+          if (c.id !== existing.id) return c;
+          return {
+            ...c,
+            status: "Awaiting Citizen Verification",
+            updatedAt: nowIso,
+            claimedClosureAt: c.claimedClosureAt ?? nowIso,
+            evidences: [...c.evidences, evidence],
+            auditLogs: [
+              ...c.auditLogs,
+              {
+                id: `AL-${c.id}-${Date.now()}-a`,
+                complaintId: c.id,
+                previousStatus: c.status,
+                newStatus: "Evidence Submitted",
+                actor: officer.name,
+                actorRole: "officer",
+                timestamp: nowIso,
+                details: `Submitted resolution proof (${input.actionTaken}). CES indicator: ${ces.score}/100 (${ces.band}).`,
+              },
+              {
+                id: `AL-${c.id}-${Date.now()}-b`,
+                complaintId: c.id,
+                previousStatus: "Evidence Submitted",
+                newStatus: "Awaiting Citizen Verification",
+                actor: "SATYAPAN State Machine",
+                actorRole: "system",
+                timestamp: new Date(Date.now() + 1000).toISOString(),
+                details:
+                  "Truth Gap updated (+1 claimed, 0 verified). Awaiting explicit citizen confirmation.",
+              },
+            ],
+          };
+        }),
+        notifications: [citizenNotif, ...prev.notifications],
+      }));
+
+      pushToast(
+        "Evidence Submitted — NOT Yet Verified",
+        `${existing.id} moved to Awaiting Citizen Verification (CES: ${ces.score}/100).`,
+        ces.band === "Low" ? "warning" : "info"
+      );
+
+      return { ok: true, cesScore: ces.score };
+    },
+    [state.complaints, state.currentOfficer, pushToast]
+  );
+
+  const confirmResolution = useCallback(
+    (complaintId: string, remarks: string) => {
+      const existing = state.complaints.find((c) => c.id === complaintId);
+      if (!existing) return { ok: false, error: "Complaint not found." };
+
+      const targetStatus: ComplaintStatus =
+        existing.reopenCount > 0 ? "Resolved After Re-verification" : "Citizen Verified";
+      const check = canTransition(existing.status, targetStatus, "citizen");
+      if (!check.allowed) return { ok: false, error: check.reason };
+
+      const citizen = state.currentCitizen ?? DEMO_CITIZEN;
+      const nowIso = new Date().toISOString();
+
+      const officerNotif: AppNotification = {
+        id: `NOTIF-${Date.now()}`,
+        role: "officer",
+        complaintId: existing.id,
+        title: `Verified Closure: ${existing.id}`,
+        message: `Citizen confirmed the resolution. Public Truth Gap decreased by 1.`,
+        timestamp: nowIso,
+        read: false,
+        severity: "success",
+      };
+
+      setState((prev) => ({
+        ...prev,
+        complaints: prev.complaints.map((c) => {
+          if (c.id !== complaintId) return c;
+          return {
+            ...c,
+            status: targetStatus,
+            updatedAt: nowIso,
+            verifiedAt: nowIso,
+            verifications: [
+              ...c.verifications,
+              {
+                id: `VR-${Date.now()}`,
+                complaintId: c.id,
+                citizenId: citizen.id,
+                decision: "Confirmed",
+                remarks: remarks.trim() || "Citizen confirmed the issue has been resolved.",
+                timestamp: nowIso,
+              },
+            ],
+            auditLogs: [
+              ...c.auditLogs,
+              {
+                id: `AL-${c.id}-${Date.now()}`,
+                complaintId: c.id,
+                previousStatus: c.status,
+                newStatus: targetStatus,
+                actor: citizen.name,
+                actorRole: "citizen",
+                timestamp: nowIso,
+                details: `Citizen verified resolution. Timestamp recorded & public transparency dashboard updated.`,
+              },
+            ],
+          };
+        }),
+        notifications: [officerNotif, ...prev.notifications],
+      }));
+
+      pushToast(
+        `${complaintId} Citizen Verified!`,
+        `Public Dashboard & Truth Gap updated live.`,
+        "success"
+      );
+      return { ok: true };
+    },
+    [state.complaints, state.currentCitizen, pushToast]
+  );
+
+  const disputeResolution = useCallback(
+    (complaintId: string, reason: string, remarks: string, supportingPhotoUrl?: string) => {
+      const existing = state.complaints.find((c) => c.id === complaintId);
+      if (!existing) return { ok: false, error: "Complaint not found." };
+
+      const citizen = state.currentCitizen ?? DEMO_CITIZEN;
+      const nowIso = new Date().toISOString();
+      const newReopenCount = existing.reopenCount + 1;
+      const shouldEscalate = newReopenCount >= 2;
+      const nextStatus: ComplaintStatus = shouldEscalate ? "Escalated" : "Disputed / Reopened";
+
+      const officerNotif: AppNotification = {
+        id: `NOTIF-${Date.now()}`,
+        role: "officer",
+        complaintId: existing.id,
+        title: shouldEscalate
+          ? `ESCALATED Dispute: ${existing.id}`
+          : `Resolution Disputed: ${existing.id}`,
+        message: `${reason}. Complaint remains UNVERIFIED until resolved and re-confirmed.`,
+        timestamp: nowIso,
+        read: false,
+        severity: "danger",
+      };
+
+      setState((prev) => ({
+        ...prev,
+        complaints: prev.complaints.map((c) => {
+          if (c.id !== complaintId) return c;
+          return {
+            ...c,
+            status: nextStatus,
+            updatedAt: nowIso,
+            verifiedAt: undefined,
+            reopenCount: newReopenCount,
+            verifications: [
+              ...c.verifications,
+              {
+                id: `VR-${Date.now()}`,
+                complaintId: c.id,
+                citizenId: citizen.id,
+                decision: "Disputed",
+                disputeReason: reason,
+                remarks: remarks.trim() || reason,
+                supportingPhotoUrl,
+                timestamp: nowIso,
+              },
+            ],
+            auditLogs: [
+              ...c.auditLogs,
+              {
+                id: `AL-${c.id}-${Date.now()}`,
+                complaintId: c.id,
+                previousStatus: c.status,
+                newStatus: nextStatus,
+                actor: citizen.name,
+                actorRole: "citizen",
+                timestamp: nowIso,
+                details: shouldEscalate
+                  ? `Repeat dispute (${reason}) auto-escalated to supervisory authority. Remains UNVERIFIED.`
+                  : `Citizen disputed closure: "${reason}". Reopened and kept UNVERIFIED in Truth Gap.`,
+              },
+            ],
+          };
+        }),
+        notifications: [officerNotif, ...prev.notifications],
+      }));
+
+      pushToast(
+        shouldEscalate ? `${complaintId} Escalated` : `${complaintId} Disputed & Reopened`,
+        "Complaint remains unverified and officer has been notified.",
+        "danger"
+      );
+      return { ok: true };
+    },
+    [state.complaints, state.currentCitizen, pushToast]
+  );
+
+  const markNotificationsRead = useCallback((role: "citizen" | "officer") => {
+    setState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => (n.role === role ? { ...n, read: true } : n)),
+    }));
+  }, []);
+
+  return (
+    <StoreContext.Provider
+      value={{
+        state,
+        hydrated,
+        toasts,
+        dismissToast,
+        pushToast,
+        resetDemoData,
+        loginCitizen,
+        logoutCitizen,
+        loginOfficer,
+        logoutOfficer,
+        fileComplaint,
+        transitionStatus,
+        addInternalRemark,
+        submitEvidence,
+        confirmResolution,
+        disputeResolution,
+        markNotificationsRead,
+        getComplaint,
+      }}
+    >
+      {children}
+    </StoreContext.Provider>
+  );
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  return ctx;
+}

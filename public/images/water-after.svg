@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#e2e8f0"/>
+  <rect y="220" width="800" height="280" fill="#94a3b8"/>
+  <rect y="200" width="800" height="26" fill="#cbd5e1"/>
+  <rect x="140" y="245" width="520" height="36" rx="18" fill="#475569"/>
+  <rect x="355" y="238" width="90" height="50" rx="6" fill="#0F9D8A" stroke="#115E59" stroke-width="3"/>
+  <line x1="378" y1="238" x2="378" y2="288" stroke="#115E59" stroke-width="4"/>
+  <line x1="422" y1="238" x2="422" y2="288" stroke="#115E59" stroke-width="4"/>
+  <ellipse cx="400" cy="375" rx="170" ry="42" fill="#cbd5e1" opacity="0.4"/>
+  <g transform="translate(26 24)">
+    <rect width="236" height="36" rx="8" fill="#16A34A" opacity="0.95"/>
+    <text x="16" y="23" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">AFTER: COLLAR SEALED DRY</text>
+  </g>
+  <rect x="26" y="444" width="320" height="32" rx="6" fill="#0f172a" opacity="0.82"/>
+  <text x="40" y="465" fill="#bbf7d0" font-family="monospace" font-size="13">PRESSURE TESTED • ZERO LEAKAGE</text>
+</svg>

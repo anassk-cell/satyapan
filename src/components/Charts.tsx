@@ -1,0 +1,150 @@
+"use client";
+
+import React from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+export function DepartmentComparisonChart({
+  data,
+}: {
+  data: { name: string; claimed: number; verified: number; disputed: number }[];
+}) {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 8, right: 12, left: -16, bottom: 8 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} axisLine={false} tickLine={false} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+          <Tooltip
+            contentStyle={{
+              borderRadius: 10,
+              border: "1px solid #E2E8F0",
+              fontSize: 12,
+              boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Bar dataKey="claimed" name="Officer-Claimed Closures" fill="#2563EB" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="verified" name="Citizen-Verified Closures" fill="#16A34A" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="disputed" name="Disputed" fill="#DC2626" radius={[4, 4, 0, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function MonthlyTrendsChart({
+  data,
+}: {
+  data: { month: string; received: number; claimed: number; verified: number }[];
+}) {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data} margin={{ top: 8, right: 12, left: -16, bottom: 8 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+          <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#475569" }} axisLine={false} tickLine={false} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+          <Tooltip
+            contentStyle={{
+              borderRadius: 10,
+              border: "1px solid #E2E8F0",
+              fontSize: 12,
+              boxShadow: "0 4px 12px rgba(15,23,42,0.08)",
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Line type="monotone" dataKey="received" name="Total Received" stroke="#14243A" strokeWidth={2.5} dot={{ r: 3.5 }} />
+          <Line type="monotone" dataKey="claimed" name="Officer-Claimed" stroke="#2563EB" strokeWidth={2.5} strokeDasharray="5 3" dot={{ r: 3.5 }} />
+          <Line type="monotone" dataKey="verified" name="Citizen-Verified" stroke="#0F9D8A" strokeWidth={2.5} dot={{ r: 4 }} />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function StatusDistributionDonut({
+  data,
+}: {
+  data: { name: string; value: number; color: string }[];
+}) {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="46%"
+            innerRadius={56}
+            outerRadius={86}
+            paddingAngle={3}
+          >
+            {data.map((entry, idx) => (
+              <Cell key={idx} fill={entry.color} stroke="#FFFFFF" strokeWidth={2} />
+            ))}
+          </Pie>
+          <Tooltip
+            contentStyle={{
+              borderRadius: 10,
+              border: "1px solid #E2E8F0",
+              fontSize: 12,
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: 11 }} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function CategoryBarChart({
+  data,
+}: {
+  data: { name: string; count: number; verified: number }[];
+}) {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 20, left: 24, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+          <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+          <YAxis
+            type="category"
+            dataKey="name"
+            width={118}
+            tick={{ fontSize: 11, fill: "#334155" }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            contentStyle={{
+              borderRadius: 10,
+              border: "1px solid #E2E8F0",
+              fontSize: 12,
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Bar dataKey="count" name="Total Complaints" fill="#14243A" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="verified" name="Verified" fill="#0F9D8A" radius={[0, 4, 4, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

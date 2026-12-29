@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#f1f5f9"/>
+  <rect y="200" width="800" height="300" fill="#cbd5e1"/>
+  <rect x="220" y="130" width="360" height="230" rx="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4" stroke-dasharray="14 10"/>
+  <text x="400" y="235" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="22" font-weight="700">UNRELATED STREET VIEW</text>
+  <text x="400" y="268" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="14">GPS MISMATCH: 1.8 KM AWAY</text>
+  <g transform="translate(26 24)">
+    <rect width="276" height="36" rx="8" fill="#F59E0B" opacity="0.95"/>
+    <text x="16" y="23" fill="#14243A" font-family="system-ui, sans-serif" font-size="14" font-weight="700">WARNING: SUSPICIOUS PROOF</text>
+  </g>
+  <rect x="26" y="444" width="380" height="32" rx="6" fill="#7f1d1d" opacity="0.88"/>
+  <text x="40" y="465" fill="#fecaca" font-family="monospace" font-size="13">FLAG: LOW MATCH • OLD TIMESTAMP DETECTED</text>
+</svg>

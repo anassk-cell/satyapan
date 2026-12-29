@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#e2e8f0"/>
+  <rect y="280" width="800" height="220" fill="#94a3b8"/>
+  <rect x="120" y="195" width="560" height="24" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+  <rect x="120" y="240" width="210" height="24" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="3"/>
+  <rect x="440" y="250" width="240" height="24" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="3" transform="rotate(-8 440 250)"/>
+  <rect x="175" y="264" width="24" height="75" fill="#475569"/>
+  <rect x="605" y="264" width="24" height="75" fill="#475569"/>
+  <polygon points="340,264 430,264 405,335 360,335" fill="#64748b" opacity="0.5"/>
+  <g transform="translate(26 24)">
+    <rect width="242" height="36" rx="8" fill="#DC2626" opacity="0.92"/>
+    <text x="16" y="23" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">BEFORE: BROKEN PARK BENCH</text>
+  </g>
+  <rect x="26" y="444" width="320" height="32" rx="6" fill="#0f172a" opacity="0.82"/>
+  <text x="40" y="465" fill="#e2e8f0" font-family="monospace" font-size="13">CIVIC PARK • SAFETY HAZARD</text>
+</svg>

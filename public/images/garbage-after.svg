@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#dbeafe"/>
+  <rect y="275" width="800" height="225" fill="#cbd5e1"/>
+  <rect y="265" width="800" height="18" fill="#94a3b8"/>
+  <rect x="0" y="130" width="800" height="135" fill="#e2e8f0"/>
+  <rect x="40" y="150" width="170" height="115" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="240" y="140" width="210" height="125" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="490" y="155" width="270" height="110" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="285" y="245" width="150" height="120" rx="8" fill="#0F9D8A" stroke="#0F766E" stroke-width="4"/>
+  <rect x="275" y="232" width="170" height="18" rx="4" fill="#0F766E"/>
+  <text x="360" y="315" text-anchor="middle" fill="#ccfbf1" font-family="system-ui, sans-serif" font-size="18" font-weight="700">SWACHH</text>
+  <rect x="190" y="370" width="340" height="6" rx="3" fill="#94a3b8" opacity="0.4"/>
+  <circle cx="545" cy="340" r="14" fill="#22c55e" opacity="0.25"/>
+  <g transform="translate(26 24)">
+    <rect width="232" height="36" rx="8" fill="#16A34A" opacity="0.95"/>
+    <text x="16" y="23" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">AFTER: CLEARED &amp; WASHED</text>
+  </g>
+  <rect x="26" y="444" width="320" height="32" rx="6" fill="#0f172a" opacity="0.8"/>
+  <text x="40" y="465" fill="#bbf7d0" font-family="monospace" font-size="13">MARKET JUNCTION • DISINFECTED</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#cbd5e1"/>
+  <rect y="200" width="800" height="300" fill="#64748b"/>
+  <rect x="190" y="275" width="420" height="120" rx="12" fill="#0f172a" stroke="#94a3b8" stroke-width="6"/>
+  <g stroke="#94a3b8" stroke-width="10">
+    <line x1="250" y1="275" x2="250" y2="395"/>
+    <line x1="310" y1="275" x2="310" y2="395"/>
+    <line x1="370" y1="275" x2="370" y2="395"/>
+    <line x1="430" y1="275" x2="430" y2="395"/>
+    <line x1="490" y1="275" x2="490" y2="395"/>
+    <line x1="550" y1="275" x2="550" y2="395"/>
+  </g>
+  <g transform="translate(26 24)">
+    <rect width="234" height="36" rx="8" fill="#16A34A" opacity="0.95"/>
+    <text x="16" y="23" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">AFTER: DESILTED &amp; CLEAR</text>
+  </g>
+  <rect x="26" y="444" width="320" height="32" rx="6" fill="#0f172a" opacity="0.82"/>
+  <text x="40" y="465" fill="#bbf7d0" font-family="monospace" font-size="13">STORM GRATE • FREE FLOW RESTORED</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#dbeafe"/>
+  <rect y="275" width="800" height="225" fill="#94a3b8"/>
+  <rect y="265" width="800" height="18" fill="#64748b"/>
+  <rect x="0" y="130" width="800" height="135" fill="#cbd5e1"/>
+  <rect x="40" y="150" width="170" height="115" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="240" y="140" width="210" height="125" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="490" y="155" width="270" height="110" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="285" y="245" width="150" height="120" rx="8" fill="#0F766E" stroke="#115E59" stroke-width="4"/>
+  <rect x="275" y="238" width="170" height="18" rx="4" fill="#115E59"/>
+  <circle cx="315" cy="230" r="34" fill="#475569"/>
+  <circle cx="365" cy="220" r="42" fill="#334155"/>
+  <circle cx="410" cy="235" r="30" fill="#64748b"/>
+  <ellipse cx="265" cy="368" rx="68" ry="28" fill="#334155"/>
+  <ellipse cx="430" cy="374" rx="76" ry="30" fill="#475569"/>
+  <ellipse cx="350" cy="382" rx="60" ry="24" fill="#1e293b"/>
+  <rect x="200" y="346" width="28" height="22" rx="4" fill="#f59e0b"/>
+  <rect x="478" y="352" width="32" height="18" rx="4" fill="#ef4444"/>
+  <polygon points="315,342 342,356 322,374" fill="#e2e8f0"/>
+  <g transform="translate(26 24)">
+    <rect width="248" height="36" rx="8" fill="#DC2626" opacity="0.92"/>
+    <text x="16" y="23" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">BEFORE: OVERFLOWING BIN</text>
+  </g>
+  <rect x="26" y="444" width="320" height="32" rx="6" fill="#0f172a" opacity="0.8"/>
+  <text x="40" y="465" fill="#e2e8f0" font-family="monospace" font-size="13">MARKET JUNCTION • UNCLEARED 3 DAYS</text>
+</svg>
