@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createChainedAuditLog } from "./audit";
 import { calculateCES } from "./ces";
 import { buildInitialState, DEMO_CITIZEN, DEMO_OFFICER, getDepartmentForCategory } from "./seed-data";
 import { canTransition } from "./state-machine";
@@ -46,6 +47,8 @@ interface SubmitEvidenceInput {
   completedAt: string;
   gpsDistanceMeters: number;
   metadataTimestampValid: boolean;
+  imageHammingDistance?: number | null;
+  imageSimilarityPercent?: number | null;
 }
 
 interface StoreContextValue {
@@ -183,6 +186,49 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [state.complaints]
   );
 
+  const sealAuditLogs = useCallback((complaintId: string, logIds: string[]) => {
+    setState((prev) => {
+      const target = prev.complaints.find((c) => c.id === complaintId);
+      if (!target) return prev;
+      const snapshot = [...target.auditLogs];
+      void (async () => {
+        const working = [...snapshot];
+        const sealedById = new Map<string, typeof working[number]>();
+        for (const id of logIds) {
+          const idx = working.findIndex((l) => l.id === id);
+          if (idx === -1) continue;
+          const prior = working.slice(0, idx);
+          const entry = working[idx];
+          const sealed = await createChainedAuditLog(prior, {
+            id: entry.id,
+            complaintId: entry.complaintId,
+            previousStatus: entry.previousStatus,
+            newStatus: entry.newStatus,
+            actor: entry.actor,
+            actorRole: entry.actorRole,
+            timestamp: entry.timestamp,
+            details: entry.details,
+          });
+          working[idx] = sealed;
+          sealedById.set(id, sealed);
+        }
+        if (sealedById.size === 0) return;
+        setState((curr) => ({
+          ...curr,
+          complaints: curr.complaints.map((c) =>
+            c.id !== complaintId
+              ? c
+              : {
+                  ...c,
+                  auditLogs: c.auditLogs.map((l) => sealedById.get(l.id) ?? l),
+                }
+          ),
+        }));
+      })();
+      return prev;
+    });
+  }, []);
+
   const fileComplaint = useCallback(
     (input: FileComplaintInput): Complaint => {
       const dept = getDepartmentForCategory(input.category);
@@ -192,6 +238,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const id = `GRV-${num}`;
       const citizen = state.currentCitizen ?? DEMO_CITIZEN;
 
+      const logId = `AL-${id}-1`;
       const newComplaint: Complaint = {
         id,
         citizenId: citizen.id,
@@ -221,7 +268,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         internalRemarks: [],
         auditLogs: [
           {
-            id: `AL-${id}-1`,
+            id: logId,
             complaintId: id,
             previousStatus: null,
             newStatus: "Submitted",
@@ -250,6 +297,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         notifications: [notif, ...prev.notifications],
         nextComplaintNumber: prev.nextComplaintNumber + 1,
       }));
+      sealAuditLogs(id, [logId]);
 
       pushToast(
         `Complaint ${id} Filed`,
@@ -259,7 +307,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       return newComplaint;
     },
-    [state.currentCitizen, state.nextComplaintNumber, pushToast]
+    [state.currentCitizen, state.nextComplaintNumber, pushToast, sealAuditLogs]
   );
 
   const transitionStatus = useCallback(
@@ -280,6 +328,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
 
       const nowIso = new Date().toISOString();
+      const logId = `AL-${complaintId}-${Date.now()}`;
       setState((prev) => ({
         ...prev,
         complaints: prev.complaints.map((c) => {
@@ -291,7 +340,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             auditLogs: [
               ...c.auditLogs,
               {
-                id: `AL-${c.id}-${Date.now()}`,
+                id: logId,
                 complaintId: c.id,
                 previousStatus: c.status,
                 newStatus: target,
@@ -304,11 +353,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
         }),
       }));
+      sealAuditLogs(complaintId, [logId]);
 
       pushToast(`${complaintId} Updated`, `Status moved to "${target}".`, "info");
       return { ok: true };
     },
-    [state.complaints, pushToast]
+    [state.complaints, pushToast, sealAuditLogs]
   );
 
   const addInternalRemark = useCallback(
@@ -344,6 +394,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const existing = state.complaints.find((c) => c.id === input.complaintId);
       if (!existing) return { ok: false, error: "Complaint not found." };
 
+      const evidenceCheck = canTransition(existing.status, "Evidence Submitted", "officer");
+      if (!evidenceCheck.allowed) {
+        pushToast(
+          "Action Blocked by State Machine",
+          evidenceCheck.reason || "Cannot submit evidence from current status.",
+          "danger"
+        );
+        return { ok: false, error: evidenceCheck.reason };
+      }
+
+      const verifyGateCheck = canTransition(
+        "Evidence Submitted",
+        "Awaiting Citizen Verification",
+        "system"
+      );
+      if (!verifyGateCheck.allowed) {
+        return { ok: false, error: verifyGateCheck.reason };
+      }
+
       const officer = state.currentOfficer ?? DEMO_OFFICER;
       const nowIso = new Date().toISOString();
       const ces = calculateCES({
@@ -356,6 +425,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         metadataTimestampValid: input.metadataTimestampValid,
         completedAt: input.completedAt,
         complaintCreatedAt: existing.createdAt,
+        imageHammingDistance: input.imageHammingDistance,
+        imageSimilarityPercent: input.imageSimilarityPercent,
       });
 
       const evidence = {
@@ -386,6 +457,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         severity: ces.band === "Low" ? "danger" : "warning",
       };
 
+      const ts = Date.now();
+      const logAId = `AL-${existing.id}-${ts}-a`;
+      const logBId = `AL-${existing.id}-${ts}-b`;
+
       setState((prev) => ({
         ...prev,
         complaints: prev.complaints.map((c) => {
@@ -399,7 +474,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             auditLogs: [
               ...c.auditLogs,
               {
-                id: `AL-${c.id}-${Date.now()}-a`,
+                id: logAId,
                 complaintId: c.id,
                 previousStatus: c.status,
                 newStatus: "Evidence Submitted",
@@ -409,13 +484,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 details: `Submitted resolution proof (${input.actionTaken}). CES indicator: ${ces.score}/100 (${ces.band}).`,
               },
               {
-                id: `AL-${c.id}-${Date.now()}-b`,
+                id: logBId,
                 complaintId: c.id,
                 previousStatus: "Evidence Submitted",
                 newStatus: "Awaiting Citizen Verification",
                 actor: "SATYAPAN State Machine",
                 actorRole: "system",
-                timestamp: new Date(Date.now() + 1000).toISOString(),
+                timestamp: new Date(ts + 1000).toISOString(),
                 details:
                   "Truth Gap updated (+1 claimed, 0 verified). Awaiting explicit citizen confirmation.",
               },
@@ -424,6 +499,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
         notifications: [citizenNotif, ...prev.notifications],
       }));
+      sealAuditLogs(existing.id, [logAId, logBId]);
 
       pushToast(
         "Evidence Submitted — NOT Yet Verified",
@@ -433,7 +509,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       return { ok: true, cesScore: ces.score };
     },
-    [state.complaints, state.currentOfficer, pushToast]
+    [state.complaints, state.currentOfficer, pushToast, sealAuditLogs]
   );
 
   const confirmResolution = useCallback(
@@ -460,6 +536,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         severity: "success",
       };
 
+      const logId = `AL-${existing.id}-${Date.now()}`;
       setState((prev) => ({
         ...prev,
         complaints: prev.complaints.map((c) => {
@@ -483,7 +560,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             auditLogs: [
               ...c.auditLogs,
               {
-                id: `AL-${c.id}-${Date.now()}`,
+                id: logId,
                 complaintId: c.id,
                 previousStatus: c.status,
                 newStatus: targetStatus,
@@ -497,6 +574,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
         notifications: [officerNotif, ...prev.notifications],
       }));
+      sealAuditLogs(existing.id, [logId]);
 
       pushToast(
         `${complaintId} Citizen Verified!`,
@@ -505,7 +583,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       return { ok: true };
     },
-    [state.complaints, state.currentCitizen, pushToast]
+    [state.complaints, state.currentCitizen, pushToast, sealAuditLogs]
   );
 
   const disputeResolution = useCallback(
@@ -518,6 +596,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const newReopenCount = existing.reopenCount + 1;
       const shouldEscalate = newReopenCount >= 2;
       const nextStatus: ComplaintStatus = shouldEscalate ? "Escalated" : "Disputed / Reopened";
+
+      const check = canTransition(existing.status, nextStatus, "citizen");
+      if (!check.allowed) {
+        pushToast(
+          "Action Blocked by State Machine",
+          check.reason || "Cannot dispute from current status.",
+          "danger"
+        );
+        return { ok: false, error: check.reason };
+      }
 
       const officerNotif: AppNotification = {
         id: `NOTIF-${Date.now()}`,
@@ -532,6 +620,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         severity: "danger",
       };
 
+      const logId = `AL-${existing.id}-${Date.now()}`;
       setState((prev) => ({
         ...prev,
         complaints: prev.complaints.map((c) => {
@@ -558,7 +647,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             auditLogs: [
               ...c.auditLogs,
               {
-                id: `AL-${c.id}-${Date.now()}`,
+                id: logId,
                 complaintId: c.id,
                 previousStatus: c.status,
                 newStatus: nextStatus,
@@ -574,6 +663,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
         notifications: [officerNotif, ...prev.notifications],
       }));
+      sealAuditLogs(existing.id, [logId]);
 
       pushToast(
         shouldEscalate ? `${complaintId} Escalated` : `${complaintId} Disputed & Reopened`,
@@ -582,7 +672,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       return { ok: true };
     },
-    [state.complaints, state.currentCitizen, pushToast]
+    [state.complaints, state.currentCitizen, pushToast, sealAuditLogs]
   );
 
   const markNotificationsRead = useCallback((role: "citizen" | "officer") => {

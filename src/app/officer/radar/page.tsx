@@ -110,8 +110,8 @@ export default function OfficerRadarPage() {
             Monthly Resolution &amp; Verification Trends
           </h2>
           <p className="text-xs text-slate-500 mb-4">
-            Historical trend across July–November with live December snapshot tied to current
-            complaints.
+            Jul–Nov shown as simulated historical baseline; <strong>Dec (Live)</strong> updates
+            directly from current complaints.
           </p>
           <MonthlyTrendsChart data={monthly} />
         </div>

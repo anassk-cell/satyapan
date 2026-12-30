@@ -22,7 +22,7 @@ export const STATUS_TRANSITIONS: Record<ComplaintStatus, ComplaintStatus[]> = {
     "Resolved After Re-verification",
   ],
   "Citizen Verified": [],
-  "Disputed / Reopened": ["In Progress", "Assigned", "Escalated"],
+  "Disputed / Reopened": ["In Progress", "Assigned", "Evidence Submitted", "Escalated"],
   Escalated: ["Assigned", "In Progress", "Evidence Submitted", "Awaiting Citizen Verification"],
   "Resolved After Re-verification": [],
 };

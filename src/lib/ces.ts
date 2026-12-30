@@ -10,6 +10,8 @@ export interface CESInput {
   metadataTimestampValid: boolean;
   completedAt: string;
   complaintCreatedAt: string;
+  imageHammingDistance?: number | null;
+  imageSimilarityPercent?: number | null;
 }
 
 /**
@@ -37,30 +39,47 @@ export function calculateCES(input: CESInput): CESResult {
   });
   if (!hasBefore) flags.push("Missing before-repair photograph");
 
-  // 2. After photo present & distinct from before (25 pts)
+  // 2. After photo present & visually verified via perceptual hash when available (25 pts)
   const hasAfter = Boolean(input.afterPhotoUrl?.trim());
-  const isDuplicatePhoto =
+  const isExactDuplicate =
     hasAfter && hasBefore && input.afterPhotoUrl.trim() === input.beforePhotoUrl.trim();
-  const isSuspiciousSample = input.afterPhotoUrl.includes("suspicious-after");
-  const afterPoints = !hasAfter ? 0 : isDuplicatePhoto ? 0 : isSuspiciousSample ? 6 : 25;
+  const hasHashMetrics =
+    typeof input.imageHammingDistance === "number" &&
+    Number.isFinite(input.imageHammingDistance);
+  const isNearDuplicate =
+    !isExactDuplicate && hasHashMetrics && (input.imageHammingDistance as number) <= 5;
+  const isSceneMismatch =
+    hasHashMetrics
+      ? (input.imageHammingDistance as number) >= 40
+      : input.afterPhotoUrl.includes("suspicious-after");
+  const isDuplicatePhoto = isExactDuplicate || isNearDuplicate;
+
+  const afterPoints = !hasAfter ? 0 : isDuplicatePhoto ? 0 : isSceneMismatch ? 6 : 25;
+  const simLabel =
+    typeof input.imageSimilarityPercent === "number"
+      ? ` (dHash similarity: ${input.imageSimilarityPercent}%)`
+      : "";
+
   checks.push({
     id: "after_photo",
     label: "After-repair visual evidence",
-    passed: hasAfter && !isDuplicatePhoto && !isSuspiciousSample,
-    warning: isSuspiciousSample,
+    passed: hasAfter && !isDuplicatePhoto && !isSceneMismatch,
+    warning: isSceneMismatch,
     points: afterPoints,
     maxPoints: 25,
     detail: !hasAfter
       ? "No after-repair photograph uploaded."
-      : isDuplicatePhoto
-        ? "After photo appears identical to before photo."
-        : isSuspiciousSample
-          ? "Scene layout differs sharply from original complaint frame (visual mismatch warning)."
-          : "Distinct after-repair photograph attached.",
+      : isExactDuplicate
+        ? "After photo is byte-identical to the before photo."
+        : isNearDuplicate
+          ? `Near-duplicate image detected via perceptual hash${simLabel}.`
+          : isSceneMismatch
+            ? `Scene layout differs sharply from original complaint frame${simLabel} — needs human review.`
+            : `Distinct after-repair photograph attached${simLabel}.`,
   });
   if (!hasAfter) flags.push("No after-repair photograph submitted");
-  if (isDuplicatePhoto) flags.push("Duplicate before/after photograph detected");
-  if (isSuspiciousSample) flags.push("Visual frame mismatch flagged for human review");
+  if (isDuplicatePhoto) flags.push("Duplicate or near-duplicate before/after photograph detected");
+  if (isSceneMismatch) flags.push("Visual frame mismatch flagged for human review");
 
   // 3. GPS proximity (20 pts)
   const gpsOk = input.gpsDistanceMeters <= 120;

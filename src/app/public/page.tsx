@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Download,
   FileText,
   Info,
   Lock,
@@ -41,6 +42,47 @@ export default function PublicDashboardPage() {
   const wards = computeWardBreakdown(state.complaints);
   const publicLedger = state.complaints.map(anonymizeForPublic);
 
+  const handleExportCsv = () => {
+    const headers = [
+      "Complaint ID",
+      "Category",
+      "Department",
+      "Ward (Approx)",
+      "Status",
+      "Priority",
+      "Filed Date",
+      "Claimed Closed",
+      "Verified Date",
+      "Reopen Count",
+      "CES Score",
+    ];
+    const escapeCell = (v: unknown) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const rows = publicLedger.map((r) => [
+      r.id,
+      r.category,
+      r.departmentName,
+      r.ward,
+      r.status,
+      r.priority,
+      r.createdAt,
+      r.claimedClosureAt ?? "",
+      r.verifiedAt ?? "",
+      r.reopenCount,
+      r.cesScore ?? "",
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map(escapeCell).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `satyapan-public-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const verifiedPct =
     m.officerClaimedClosures > 0
       ? Math.round((m.citizenVerifiedClosures / m.officerClaimedClosures) * 100)
@@ -71,12 +113,21 @@ export default function PublicDashboardPage() {
               across municipal departments.
             </p>
           </div>
-          <Link
-            href="/public/map"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14243A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3352] transition shrink-0"
-          >
-            <MapPin className="h-4 w-4 text-[#2DD4BF]" /> Open Public Complaint Map
-          </Link>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-[#14243A] hover:bg-slate-50 transition cursor-pointer"
+            >
+              <Download className="h-4 w-4 text-[#0F9D8A]" /> Export CSV
+            </button>
+            <Link
+              href="/public/map"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14243A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3352] transition"
+            >
+              <MapPin className="h-4 w-4 text-[#2DD4BF]" /> Open Public Complaint Map
+            </Link>
+          </div>
         </div>
 
         {/* Top 6 KPI Strip */}
@@ -225,7 +276,8 @@ export default function PublicDashboardPage() {
               Monthly Grievance &amp; Verification Trends
             </h2>
             <p className="text-xs text-slate-500 mb-4">
-              Dec (Live) reflects real-time actions taken during this session.
+              Jul–Nov shown as simulated historical baseline; <strong>Dec (Live)</strong> reflects
+              real-time state from this session.
             </p>
             <MonthlyTrendsChart data={monthly} />
           </div>
