@@ -4,14 +4,24 @@ import { cn } from "@/lib/utils";
 
 type Accent = "navy" | "blue" | "teal" | "amber" | "red" | "green" | "slate";
 
-const accentMap: Record<Accent, { iconBg: string; iconText: string; ring: string }> = {
-  navy: { iconBg: "bg-[#14243A]/10", iconText: "text-[#14243A]", ring: "hover:border-[#14243A]/30" },
-  blue: { iconBg: "bg-blue-50", iconText: "text-[#2563EB]", ring: "hover:border-blue-300" },
-  teal: { iconBg: "bg-teal-50", iconText: "text-[#0F9D8A]", ring: "hover:border-teal-300" },
-  amber: { iconBg: "bg-amber-50", iconText: "text-[#D97706]", ring: "hover:border-amber-300" },
-  red: { iconBg: "bg-red-50", iconText: "text-[#DC2626]", ring: "hover:border-red-300" },
-  green: { iconBg: "bg-emerald-50", iconText: "text-[#16A34A]", ring: "hover:border-emerald-300" },
-  slate: { iconBg: "bg-slate-100", iconText: "text-slate-600", ring: "hover:border-slate-300" },
+const accentBorder: Record<Accent, string> = {
+  navy: "border-t-[#14243A]",
+  blue: "border-t-[#2563EB]",
+  teal: "border-t-[#0F9D8A]",
+  amber: "border-t-[#D97706]",
+  red: "border-t-[#DC2626]",
+  green: "border-t-[#16A34A]",
+  slate: "border-t-slate-400",
+};
+
+const accentText: Record<Accent, string> = {
+  navy: "text-[#14243A]",
+  blue: "text-[#1D4ED8]",
+  teal: "text-[#0F9D8A]",
+  amber: "text-[#B45309]",
+  red: "text-[#DC2626]",
+  green: "text-[#15803D]",
+  slate: "text-slate-600",
 };
 
 export function StatCard({
@@ -31,40 +41,25 @@ export function StatCard({
   highlight?: boolean;
   className?: string;
 }) {
-  const a = accentMap[accent];
   return (
     <div
       className={cn(
-        "rounded-xl border bg-white p-4 sm:p-5 shadow-xs transition-all",
-        highlight
-          ? "border-amber-400 ring-2 ring-amber-100"
-          : "border-slate-200",
-        a.ring,
+        "rounded-md border border-t-2 bg-white px-4 py-3.5 transition-colors",
+        accentBorder[accent],
+        highlight ? "border-amber-300 bg-amber-50/40" : "border-slate-200",
         className
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 truncate">
-            {label}
-          </p>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#14243A] tabular-nums">
-            {value}
-          </p>
-          {sublabel && (
-            <p className="mt-1 text-xs text-slate-500 leading-snug">{sublabel}</p>
-          )}
-        </div>
-        <div
-          className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-            a.iconBg,
-            a.iconText
-          )}
-        >
-          <Icon className="h-5 w-5" />
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-slate-600 leading-tight">{label}</p>
+        <Icon className={cn("h-4 w-4 shrink-0 opacity-75", accentText[accent])} />
       </div>
+      <p className="mt-2 text-2xl font-bold tracking-tight text-[#14243A] tabular-nums">
+        {value}
+      </p>
+      {sublabel && (
+        <p className="mt-1 text-[11px] text-slate-500 leading-snug">{sublabel}</p>
+      )}
     </div>
   );
 }

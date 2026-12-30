@@ -105,13 +105,12 @@ export default function OfficerRadarPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-extrabold text-[#14243A] mb-1">
-            Monthly Resolution &amp; Verification Trends
+        <div className="rounded-md border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
+            Monthly Activity
           </h2>
           <p className="text-xs text-slate-500 mb-4">
-            Jul–Nov shown as simulated historical baseline; <strong>Dec (Live)</strong> updates
-            directly from current complaints.
+            Computed directly from complaint record timestamps.
           </p>
           <MonthlyTrendsChart data={monthly} />
         </div>
@@ -152,10 +151,8 @@ export default function OfficerRadarPage() {
                     </td>
                     <td className="px-5 py-3.5 text-right tabular-nums">
                       <span
-                        className={`rounded-full px-2 py-0.5 font-bold ${
-                          d.truthGap >= 2
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-100 text-slate-600"
+                        className={`font-semibold ${
+                          d.truthGap >= 2 ? "text-amber-700" : "text-slate-600"
                         }`}
                       >
                         {d.truthGap}

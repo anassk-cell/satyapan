@@ -14,20 +14,28 @@ import {
   MapPin,
   Search,
   ShieldAlert,
-  ShieldCheck,
   UserCheck,
   Users,
 } from "lucide-react";
 import { computeMetrics } from "@/lib/analytics";
 import { useStore } from "@/lib/store";
 import { SatyapanLogo } from "@/components/Logo";
+import {
+  CountUpNumber,
+  HeroParallaxGrid,
+  ParallaxLayer,
+  RevealOnScroll,
+  ScrollProgressBar,
+} from "@/components/ScrollEffects";
 
 export default function LandingPage() {
   const { state } = useStore();
   const metrics = computeMetrics(state.complaints);
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-[#1F2937] flex flex-col">
+    <div className="min-h-screen bg-[#F5F7FA] text-[#1F2937] flex flex-col overflow-x-clip">
+      <ScrollProgressBar />
+
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -53,13 +61,13 @@ export default function LandingPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/officer/login"
-              className="hidden sm:inline-flex items-center rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-bold text-[#14243A] hover:bg-slate-50 transition"
+              className="hidden sm:inline-flex items-center rounded-md border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#14243A] hover:bg-slate-50 transition"
             >
               Officer Login
             </Link>
             <Link
               href="/citizen/login"
-              className="inline-flex items-center rounded-lg bg-[#14243A] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E3352] transition"
+              className="inline-flex items-center rounded-md bg-[#14243A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3352] transition"
             >
               Login
             </Link>
@@ -67,278 +75,270 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Hero Section with subtle multi-layer parallax */}
       <section
         id="top"
-        className="relative overflow-hidden bg-[#14243A] text-white"
+        className="relative bg-[#14243A] text-white border-b border-slate-800 overflow-hidden"
       >
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 20%, #0F9D8A 0%, transparent 45%), radial-gradient(circle at 80% 70%, #2563EB 0%, transparent 50%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8">
+        <HeroParallaxGrid />
+        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold text-teal-200">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                INCursion 2027 • Track 4: GW-3 Glass Wall
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
-                A Complaint Isn&apos;t Resolved Until It&apos;s{" "}
-                <span className="text-[#2DD4BF]">Verified.</span>
+            <ParallaxLayer speed={0.08} maxOffset={24} className="lg:col-span-7 space-y-5">
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+                A complaint isn&apos;t resolved until the citizen verifies it.
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                SATYAPAN closes the accountability loop in public grievance redressal. Officers
-                must submit proof of repair, and citizens hold the final power to confirm or
-                dispute every closure — exposing the real <strong>Truth Gap</strong> in public.
+              <p className="text-base text-slate-300 max-w-2xl leading-relaxed">
+                Officers submit proof of repair. Citizens confirm or dispute every closure.
+                The public dashboard tracks the difference as the <strong>Truth Gap</strong>.
               </p>
 
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/citizen/new"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F9D8A] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-900/30 hover:bg-[#0B7D6E] transition"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#0F9D8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B7D6E] transition"
                 >
                   <FilePlus2 className="h-4 w-4" />
                   Register Complaint
                 </Link>
                 <Link
                   href="/track"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-bold text-white hover:bg-[#1D4ED8] transition"
+                  className="inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15 transition"
                 >
                   <Search className="h-4 w-4" />
                   Track Complaint
                 </Link>
                 <Link
                   href="/public"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/20 transition"
+                  className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition"
                 >
                   <Eye className="h-4 w-4" />
-                  View Public Dashboard
+                  Public Dashboard
                 </Link>
               </div>
-            </div>
+            </ParallaxLayer>
 
-            {/* Live Truth Gap Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md shadow-2xl space-y-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-widest text-teal-300">
-                    Live Transparency Pulse
+            <ParallaxLayer speed={0.18} maxOffset={40} className="lg:col-span-5">
+              <div className="rounded-md border border-white/15 bg-white/5 p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <span className="text-xs font-semibold text-slate-300">
+                    Current Verification Summary
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Real-Time
-                  </span>
+                  <Link href="/public" className="text-xs font-medium text-teal-300 hover:underline">
+                    Full breakdown →
+                  </Link>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-white/10 p-3.5">
-                    <p className="text-[11px] font-semibold uppercase text-slate-300">
-                      Officer-Claimed
-                    </p>
-                    <p className="mt-1 text-3xl font-extrabold tabular-nums text-white">
-                      {metrics.officerClaimedClosures}
+                  <div className="rounded-md bg-white/5 border border-white/10 p-3.5">
+                    <p className="text-xs text-slate-300">Officer-claimed</p>
+                    <p className="mt-1 text-3xl font-bold tabular-nums text-white">
+                      <CountUpNumber value={metrics.officerClaimedClosures} />
                     </p>
                   </div>
-                  <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/25 p-3.5">
-                    <p className="text-[11px] font-semibold uppercase text-emerald-200">
-                      Citizen-Verified
-                    </p>
-                    <p className="mt-1 text-3xl font-extrabold tabular-nums text-emerald-100">
-                      {metrics.citizenVerifiedClosures}
+                  <div className="rounded-md bg-white/5 border border-white/10 p-3.5">
+                    <p className="text-xs text-emerald-200">Citizen-verified</p>
+                    <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-300">
+                      <CountUpNumber value={metrics.citizenVerifiedClosures} />
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-amber-300/40 bg-amber-400/15 p-4 flex items-center justify-between gap-4">
+                <div className="rounded-md border border-amber-400/30 bg-amber-500/10 p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-amber-200">
-                      Current Truth Gap
+                    <p className="text-xs font-semibold text-amber-200">
+                      Truth Gap
                     </p>
-                    <p className="mt-0.5 text-[11px] text-amber-100/80">
-                      Claimed ({metrics.officerClaimedClosures}) − Verified (
-                      {metrics.citizenVerifiedClosures})
+                    <p className="mt-0.5 text-[11px] text-amber-100/80 tabular-nums">
+                      Claimed ({metrics.officerClaimedClosures}) − Verified ({metrics.citizenVerifiedClosures})
                     </p>
                   </div>
-                  <span className="text-4xl font-extrabold text-amber-300 tabular-nums">
-                    {metrics.truthGap}
+                  <span className="text-3xl font-bold text-amber-300 tabular-nums">
+                    <CountUpNumber value={metrics.truthGap} durationMs={850} />
                   </span>
                 </div>
 
                 <Link
                   href="/citizen/complaints/GRV-2041/verify"
-                  className="flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#14243A] hover:bg-teal-50 transition"
+                  className="flex items-center justify-between rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#14243A] hover:bg-slate-100 transition"
                 >
                   <span className="flex items-center gap-2">
                     <UserCheck className="h-4 w-4 text-[#0F9D8A]" />
-                    Try Live Demo: Verify GRV-2041
+                    Review pending case GRV-2041
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
+            </ParallaxLayer>
           </div>
         </div>
       </section>
 
-      {/* About / Core Problem Section */}
+      {/* About / Core Principles Section */}
       <section id="about" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-[#DC2626]">
-              <ShieldAlert className="h-6 w-6" />
+          <RevealOnScroll delayMs={0}>
+            <div className="h-full rounded-md border border-slate-200 bg-white p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-red-50 text-[#DC2626]">
+                <ShieldAlert className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#14243A]">
+                No Premature Closures
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                An officer can submit evidence, but cannot mark a complaint as{" "}
+                <strong>Citizen Verified</strong>. Our state machine enforces separation of claim
+                and verification.
+              </p>
             </div>
-            <h3 className="mt-4 text-base font-bold text-[#14243A]">
-              No Premature Closures
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              An officer can submit evidence, but cannot mark a complaint as{" "}
-              <strong>Citizen Verified</strong>. Our state machine enforces separation of claim
-              and verification.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
-              <Clock className="h-6 w-6" />
+          </RevealOnScroll>
+
+          <RevealOnScroll delayMs={90}>
+            <div className="h-full rounded-md border border-slate-200 bg-white p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-amber-50 text-[#D97706]">
+                <Clock className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#14243A]">
+                Silence Never Means Acceptance
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                If a citizen does not respond, the complaint stays{" "}
+                <strong>Awaiting Verification</strong> — never auto-approved or counted as a
+                verified fix.
+              </p>
             </div>
-            <h3 className="mt-4 text-base font-bold text-[#14243A]">
-              Silence Never Means Acceptance
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              If a citizen does not respond, the complaint stays{" "}
-              <strong>Awaiting Verification</strong> — never auto-approved or counted as a
-              verified fix.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-[#0F9D8A]">
-              <Lock className="h-6 w-6" />
+          </RevealOnScroll>
+
+          <RevealOnScroll delayMs={180}>
+            <div className="h-full rounded-md border border-slate-200 bg-white p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-50 text-[#0F9D8A]">
+                <Lock className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#14243A]">
+                Public Proof, Private Citizens
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Citizens&apos; names, phone numbers, and private details are stripped before data
+                reaches the Public Transparency Dashboard and Complaint Map.
+              </p>
             </div>
-            <h3 className="mt-4 text-base font-bold text-[#14243A]">
-              Public Proof, Private Citizens
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Citizens&apos; names, phone numbers, and private details are stripped before data
-              reaches the Public Transparency Dashboard and Complaint Map.
-            </p>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
-      {/* Three Portal Cards */}
+      {/* Three Portal Cards with directional reveals & subtle center parallax */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 w-full">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#0F9D8A]">
+        <RevealOnScroll className="text-center max-w-2xl mx-auto mb-10">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0F9D8A]">
             Three Connected Interfaces
           </p>
-          <h2 className="mt-2 text-3xl font-extrabold text-[#14243A]">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14243A]">
             Choose Your Portal
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Every action performed in one portal updates the others immediately using live shared
-            state.
+            Every action performed in one portal updates the others immediately using shared state.
           </p>
-        </div>
+        </RevealOnScroll>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Citizen Portal Card */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-xs hover:shadow-md hover:border-blue-300 transition">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
-              <Users className="h-6 w-6" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <RevealOnScroll direction="left" delayMs={0} className="h-full">
+            <div className="h-full flex flex-col rounded-md border border-slate-200 bg-white p-7 hover:border-blue-300 transition">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-blue-50 text-[#2563EB]">
+                <Users className="h-5 w-5" />
+              </div>
+              <h3 className="mt-5 text-xl font-bold text-[#14243A]">Citizen Portal</h3>
+              <p className="mt-2 text-sm text-slate-600 flex-1 leading-relaxed">
+                Submit geo-tagged grievances, track real-time timelines, compare before/after
+                evidence, and confirm or dispute every claimed closure.
+              </p>
+              <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Interactive map picker &amp; photo upload
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Before/after slider verification
+                </li>
+              </ul>
+              <Link
+                href="/citizen/login"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition"
+              >
+                Enter Citizen Portal <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <h3 className="mt-5 text-xl font-extrabold text-[#14243A]">Citizen Portal</h3>
-            <p className="mt-2 text-sm text-slate-600 flex-1 leading-relaxed">
-              Submit geo-tagged grievances, track real-time timelines, compare before/after
-              evidence, and confirm or dispute every claimed closure.
-            </p>
-            <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Interactive map picker &amp; photo upload
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Before/after slider verification
-              </li>
-            </ul>
-            <Link
-              href="/citizen/login"
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4ED8] transition"
-            >
-              Enter Citizen Portal <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          </RevealOnScroll>
 
-          {/* Officer Portal Card */}
-          <div className="flex flex-col rounded-2xl border border-[#14243A]/20 bg-[#14243A] p-7 text-white shadow-md hover:shadow-xl transition">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-teal-300">
-              <Building2 className="h-6 w-6" />
-            </div>
-            <h3 className="mt-5 text-xl font-extrabold">Officer Portal</h3>
-            <p className="mt-2 text-sm text-slate-300 flex-1 leading-relaxed">
-              Manage assigned complaints, track SLA deadlines, upload resolution proof with live
-              Closure Evidence Score (CES) checks, and monitor Officer Radar.
-            </p>
-            <ul className="mt-4 space-y-1.5 text-xs text-slate-300">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF]" /> Automated CES quality flags
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF]" /> Cannot self-verify citizen closures
-              </li>
-            </ul>
-            <Link
-              href="/officer/login"
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F9D8A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0B7D6E] transition"
-            >
-              Enter Officer Portal <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <ParallaxLayer speed={0.07} maxOffset={18} className="h-full">
+            <RevealOnScroll direction="scale" delayMs={100} className="h-full">
+              <div className="h-full flex flex-col rounded-md border border-slate-800 bg-[#14243A] p-7 text-white transition">
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white/10 text-teal-300">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <h3 className="mt-5 text-xl font-bold">Officer Portal</h3>
+                <p className="mt-2 text-sm text-slate-300 flex-1 leading-relaxed">
+                  Manage assigned complaints, track SLA deadlines, upload resolution proof with
+                  live dHash &amp; CES checks, and monitor Officer Radar.
+                </p>
+                <ul className="mt-4 space-y-1.5 text-xs text-slate-300">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF]" /> Automated CES &amp; dHash checks
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF]" /> Cannot self-verify citizen closures
+                  </li>
+                </ul>
+                <Link
+                  href="/officer/login"
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#0F9D8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0B7D6E] transition"
+                >
+                  Enter Officer Portal <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </RevealOnScroll>
+          </ParallaxLayer>
 
-          {/* Public Portal Card */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-xs hover:shadow-md hover:border-teal-300 transition">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-[#0F9D8A]">
-              <Eye className="h-6 w-6" />
+          <RevealOnScroll direction="right" delayMs={160} className="h-full">
+            <div className="h-full flex flex-col rounded-md border border-slate-200 bg-white p-7 hover:border-teal-300 transition">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-teal-50 text-[#0F9D8A]">
+                <Eye className="h-5 w-5" />
+              </div>
+              <h3 className="mt-5 text-xl font-bold text-[#14243A]">
+                Public Transparency
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 flex-1 leading-relaxed">
+                Open access — no login required. Inspect department-wise Truth Gap metrics,
+                SLA breaches, anonymized complaint map, and CSV export.
+              </p>
+              <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Claimed vs. Verified Truth Gap
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Zero personal data exposed
+                </li>
+              </ul>
+              <Link
+                href="/public"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#14243A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3352] transition"
+              >
+                Open Public Dashboard <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <h3 className="mt-5 text-xl font-extrabold text-[#14243A]">
-              Public Transparency
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 flex-1 leading-relaxed">
-              Open access — no login required. Inspect department-wise Truth Gap metrics, monthly
-              trends, SLA breaches, and the anonymized city complaint map.
-            </p>
-            <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Claimed vs. Verified Truth Gap
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Zero personal data exposed
-              </li>
-            </ul>
-            <Link
-              href="/public"
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#14243A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1E3352] transition"
-            >
-              Open Public Dashboard <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
       {/* How It Works Section */}
       <section id="how-it-works" className="bg-white border-y border-slate-200 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
+          <RevealOnScroll className="text-center max-w-2xl mx-auto mb-12">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB]">
               Close-The-Loop Workflow
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold text-[#14243A]">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14243A]">
               How SATYAPAN Works
             </h2>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
@@ -351,7 +351,7 @@ export default function LandingPage() {
               {
                 step: "02",
                 title: "Officer Submits Evidence",
-                desc: "After repair, the officer uploads after-photos and action remarks. SATYAPAN calculates CES flags for evidence quality.",
+                desc: "After repair, the officer uploads after-photos and action remarks. SATYAPAN runs dHash and CES evidence checks.",
                 icon: Camera,
               },
               {
@@ -366,22 +366,21 @@ export default function LandingPage() {
                 desc: "The open dashboard compares claimed vs. verified closures across departments without exposing citizen identity.",
                 icon: Eye,
               },
-            ].map((item) => {
+            ].map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.step}
-                  className="rounded-xl border border-slate-200 bg-[#F5F7FA] p-5 relative"
-                >
-                  <span className="text-xs font-extrabold tracking-widest text-[#0F9D8A]">
-                    STEP {item.step}
-                  </span>
-                  <div className="mt-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[#14243A] text-white">
-                    <Icon className="h-5 w-5" />
+                <RevealOnScroll key={item.step} delayMs={idx * 90}>
+                  <div className="h-full rounded-md border border-slate-200 bg-[#F5F7FA] p-5">
+                    <span className="text-xs font-bold tracking-widest text-[#0F9D8A]">
+                      STEP {item.step}
+                    </span>
+                    <div className="mt-3 flex h-10 w-10 items-center justify-center rounded-md bg-[#14243A] text-white">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="mt-4 text-base font-bold text-[#14243A]">{item.title}</h3>
+                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{item.desc}</p>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#14243A]">{item.title}</h3>
-                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{item.desc}</p>
-                </div>
+                </RevealOnScroll>
               );
             })}
           </div>
@@ -394,8 +393,7 @@ export default function LandingPage() {
           <div>
             <SatyapanLogo dark size="md" subtitle />
             <p className="mt-3 text-xs text-slate-400 max-w-md">
-              Built by <strong>Team Reality Breakers</strong> for INCursion 2027 — Track 4: GW-3
-              Glass Wall. Making &ldquo;Resolved&rdquo; something a grievance system must prove.
+              Verification-based civic grievance accountability. Built by Team Reality Breakers.
             </p>
           </div>
           <div className="flex flex-wrap gap-5 text-xs font-semibold">

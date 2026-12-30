@@ -9,7 +9,6 @@ import {
   FileText,
   Hourglass,
   Inbox,
-  Radar,
   ShieldAlert,
   UserCheck,
 } from "lucide-react";
@@ -49,108 +48,116 @@ export default function OfficerDashboardPage() {
   return (
     <PortalShell portal="officer">
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14243A]">
-              Officer Command Dashboard
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+              Officer Dashboard
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Monitor assigned complaints, SLA deadlines, disputed closures, and Truth Gap impact.
+            <p className="mt-1 text-sm text-slate-500">
+              Assigned complaints, SLA deadlines, and disputed closures.
             </p>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link
               href="/officer/radar"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-[#14243A] hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
             >
-              <Radar className="h-4 w-4 text-[#0F9D8A]" /> Officer Radar
+              Radar
             </Link>
             <Link
               href="/officer/complaints"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#14243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1E3352]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#14243A] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1E3352] transition"
             >
-              Manage Queue <ArrowRight className="h-4 w-4" />
+              View Queue <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
 
-        {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
-          <StatCard label="Total Assigned" value={m.total} icon={FileText} accent="navy" />
-          <StatCard label="New" value={newCount} icon={Inbox} accent="blue" />
-          <StatCard label="In Progress" value={m.inProgress} icon={Hourglass} accent="slate" />
+        {/* Summary KPI Strip — restrained neutral palette */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <StatCard label="Assigned" value={m.total} icon={FileText} accent="slate" />
+          <StatCard label="New" value={newCount} icon={Inbox} accent="slate" />
+          <StatCard label="In progress" value={m.inProgress} icon={Hourglass} accent="slate" />
           <StatCard
-            label="Awaiting Verify"
+            label="Awaiting verify"
             value={m.awaitingVerification}
             icon={UserCheck}
-            accent="amber"
+            accent="navy"
           />
           <StatCard
             label="Disputed"
             value={m.disputedClosures + m.escalated}
             icon={ShieldAlert}
             accent="red"
-            highlight={m.disputedClosures > 0}
           />
           <StatCard
-            label="SLA Breached"
+            label="SLA breached"
             value={m.slaBreached}
             icon={AlertTriangle}
-            accent="red"
+            accent={m.slaBreached > 0 ? "red" : "slate"}
           />
         </div>
 
-        {/* Escalation & Disputed Notification Strip */}
+        {/* Needs Attention — quiet panel with pulsing red border to catch the eye */}
         {escalations.length > 0 && (
-          <div className="rounded-2xl border border-red-200 bg-red-50/80 p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h2 className="text-sm font-extrabold text-red-900 flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4" />
-                Escalation &amp; Dispute Alerts ({escalations.length})
+          <div className="rounded-md border border-red-400/60 bg-white overflow-hidden pulse-border-red">
+            <div className="border-b border-slate-200 px-5 py-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Needs attention{" "}
+                <span className="ml-1 font-normal text-slate-500 tabular-nums">
+                  ({escalations.length})
+                </span>
               </h2>
               <Link
                 href="/officer/complaints?filter=Disputed"
-                className="text-xs font-bold text-red-800 hover:underline"
+                className="text-xs font-medium text-slate-600 hover:text-slate-900"
               >
-                View All Alerts →
+                View all →
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {escalations.slice(0, 4).map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/officer/complaints/${c.id}`}
-                  className="rounded-xl border border-red-200 bg-white p-3.5 hover:border-red-400 transition flex items-start justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-red-700">{c.id}</span>
-                      <StatusBadge status={c.status} size="xs" />
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-slate-100">
+              {escalations.slice(0, 4).map((c) => {
+                const sla = formatRelativeSla(c.slaDeadline, false);
+                return (
+                  <Link
+                    key={c.id}
+                    href={`/officer/complaints/${c.id}`}
+                    className="bg-white px-5 py-3.5 hover:bg-slate-50 transition flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="font-mono text-xs text-slate-500">{c.id}</span>
+                        <StatusBadge status={c.status} size="xs" />
+                      </div>
+                      <p className="mt-1 text-sm font-medium text-slate-900 truncate">{c.title}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {c.ward} ·{" "}
+                        <span className={sla.breached ? "text-red-700 font-medium" : ""}>
+                          {sla.label}
+                        </span>
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs font-bold text-[#14243A] truncate">{c.title}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      {c.ward} • {formatRelativeSla(c.slaDeadline, false).label}
-                    </p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-red-400 shrink-0 mt-1" />
-                </Link>
-              ))}
+                    <ArrowRight className="h-4 w-4 text-slate-400 shrink-0 mt-1" />
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* High-Priority Complaints */}
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="border-b border-slate-100 px-5 py-4 flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#14243A]">
-                High-Priority Complaints
+          <div className="lg:col-span-7 rounded-md border border-slate-200 bg-white overflow-hidden">
+            <div className="border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-slate-900">
+                High-priority complaints
               </h2>
               <Link
                 href="/officer/complaints"
-                className="text-xs font-bold text-[#2563EB] hover:underline"
+                className="text-xs font-medium text-slate-600 hover:text-slate-900"
               >
-                Full Queue →
+                Full queue →
               </Link>
             </div>
             <div className="divide-y divide-slate-100">
@@ -160,28 +167,28 @@ export default function OfficerDashboardPage() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50 transition"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-[#2563EB]">{c.id}</span>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="font-mono text-xs text-slate-500">{c.id}</span>
                       <PriorityBadge priority={c.priority} />
                       <StatusBadge status={c.status} size="xs" />
                     </div>
-                    <p className="mt-1 text-sm font-bold text-[#14243A] truncate">{c.title}</p>
+                    <p className="mt-1 text-sm font-medium text-slate-900 truncate">{c.title}</p>
                     <p className="text-xs text-slate-500">
-                      {c.ward} • {c.departmentName}
+                      {c.ward} · {c.departmentName}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {c.status === "In Progress" && (
                       <Link
                         href={`/officer/complaints/${c.id}/evidence`}
-                        className="rounded-lg bg-[#0F9D8A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0B7D6E]"
+                        className="rounded-md bg-[#14243A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E3352] transition"
                       >
-                        Submit Evidence
+                        Submit evidence
                       </Link>
                     )}
                     <Link
                       href={`/officer/complaints/${c.id}`}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
                     >
                       Open
                     </Link>
@@ -191,11 +198,11 @@ export default function OfficerDashboardPage() {
             </div>
           </div>
 
-          {/* Upcoming SLA Deadlines */}
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="border-b border-slate-100 px-5 py-4 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#D97706]" />
-              <h2 className="text-base font-extrabold text-[#14243A]">SLA Deadline Watch</h2>
+          {/* Upcoming SLAs */}
+          <div className="lg:col-span-5 rounded-md border border-slate-200 bg-white overflow-hidden">
+            <div className="border-b border-slate-200 px-5 py-3 flex items-center gap-2">
+              <Clock className="h-3.5 w-3.5 text-slate-500" />
+              <h2 className="text-sm font-semibold text-slate-900">Upcoming SLAs</h2>
             </div>
             <div className="divide-y divide-slate-100">
               {upcomingSla.map((c) => {
@@ -207,17 +214,17 @@ export default function OfficerDashboardPage() {
                     className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50 transition"
                   >
                     <div className="min-w-0">
-                      <span className="font-mono text-xs font-bold text-[#14243A]">{c.id}</span>
-                      <p className="text-xs font-semibold text-slate-700 truncate">{c.title}</p>
-                      <p className="text-[11px] text-slate-400">{c.status}</p>
+                      <span className="font-mono text-xs text-slate-500">{c.id}</span>
+                      <p className="text-sm font-medium text-slate-900 truncate">{c.title}</p>
+                      <p className="text-xs text-slate-500">{c.status}</p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      className={`shrink-0 text-xs tabular-nums ${
                         sla.breached
-                          ? "bg-red-100 text-red-700"
+                          ? "font-semibold text-red-700"
                           : sla.urgent
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-100 text-slate-600"
+                            ? "font-medium text-amber-700"
+                            : "text-slate-500"
                       }`}
                     >
                       {sla.label}
