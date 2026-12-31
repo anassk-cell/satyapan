@@ -33,27 +33,27 @@ export default function LandingPage() {
   const metrics = computeMetrics(state.complaints);
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-[#1F2937] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#F6F4EF] text-[#1F2937] flex flex-col overflow-x-clip">
       <ScrollProgressBar />
 
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[#DDD7CB]/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/">
             <SatyapanLogo size="md" subtitle />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-            <a href="#top" className="text-[#14243A] hover:text-[#2563EB] transition">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#44403C]">
+            <a href="#top" className="text-[#1C1917] hover:text-[#9A3412] transition">
               Home
             </a>
-            <a href="#about" className="hover:text-[#14243A] transition">
+            <a href="#about" className="hover:text-[#1C1917] transition">
               About
             </a>
-            <a href="#how-it-works" className="hover:text-[#14243A] transition">
+            <a href="#how-it-works" className="hover:text-[#1C1917] transition">
               How It Works
             </a>
-            <Link href="/public" className="hover:text-[#0F9D8A] transition">
+            <Link href="/public" className="hover:text-[#9A3412] transition">
               Public Dashboard
             </Link>
           </nav>
@@ -61,13 +61,13 @@ export default function LandingPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/officer/login"
-              className="hidden sm:inline-flex items-center rounded-md border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#14243A] hover:bg-slate-50 transition"
+              className="hidden sm:inline-flex items-center rounded-md border border-[#DDD7CB] px-3.5 py-2 text-xs font-semibold text-[#1C1917] hover:bg-[#F6F4EF] transition"
             >
               Officer Login
             </Link>
             <Link
               href="/citizen/login"
-              className="inline-flex items-center rounded-md bg-[#14243A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3352] transition"
+              className="inline-flex items-center rounded-md bg-[#1C1917] px-4 py-2 text-xs font-semibold text-white hover:bg-[#292524] transition"
             >
               Login
             </Link>
@@ -78,13 +78,13 @@ export default function LandingPage() {
       {/* Hero Section with subtle multi-layer parallax */}
       <section
         id="top"
-        className="relative bg-[#14243A] text-white border-b border-slate-800 overflow-hidden"
+        className="relative bg-[#1C1917] text-white border-b border-slate-800 overflow-hidden"
       >
         <HeroParallaxGrid />
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <ParallaxLayer speed={0.08} maxOffset={24} className="lg:col-span-7 space-y-5">
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">
                 A complaint isn&apos;t resolved until the citizen verifies it.
               </h1>
 
@@ -96,7 +96,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/citizen/new"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#0F9D8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B7D6E] transition"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#9A3412] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#7C2D12] transition"
                 >
                   <FilePlus2 className="h-4 w-4" />
                   Register Complaint
@@ -124,7 +124,7 @@ export default function LandingPage() {
                   <span className="text-xs font-semibold text-slate-300">
                     Current Verification Summary
                   </span>
-                  <Link href="/public" className="text-xs font-medium text-teal-300 hover:underline">
+                  <Link href="/public" className="text-xs font-medium text-[#FDBA74] hover:underline">
                     Full breakdown →
                   </Link>
                 </div>
@@ -160,10 +160,10 @@ export default function LandingPage() {
 
                 <Link
                   href="/citizen/complaints/GRV-2041/verify"
-                  className="flex items-center justify-between rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#14243A] hover:bg-slate-100 transition"
+                  className="flex items-center justify-between rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] hover:bg-[#EFECE5] transition"
                 >
                   <span className="flex items-center gap-2">
-                    <UserCheck className="h-4 w-4 text-[#0F9D8A]" />
+                    <UserCheck className="h-4 w-4 text-[#9A3412]" />
                     Review pending case GRV-2041
                   </span>
                   <ArrowRight className="h-4 w-4" />
@@ -178,14 +178,14 @@ export default function LandingPage() {
       <section id="about" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <RevealOnScroll delayMs={0}>
-            <div className="h-full rounded-md border border-slate-200 bg-white p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-red-50 text-[#DC2626]">
+            <div className="h-full rounded-md border border-[#DDD7CB] bg-white p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-red-50 text-[#991B1B]">
                 <ShieldAlert className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-[#14243A]">
+              <h3 className="mt-4 text-base font-bold text-[#1C1917]">
                 No Premature Closures
               </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-2 text-sm text-[#44403C] leading-relaxed">
                 An officer can submit evidence, but cannot mark a complaint as{" "}
                 <strong>Citizen Verified</strong>. Our state machine enforces separation of claim
                 and verification.
@@ -194,14 +194,14 @@ export default function LandingPage() {
           </RevealOnScroll>
 
           <RevealOnScroll delayMs={90}>
-            <div className="h-full rounded-md border border-slate-200 bg-white p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-amber-50 text-[#D97706]">
+            <div className="h-full rounded-md border border-[#DDD7CB] bg-white p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-amber-50 text-[#92400E]">
                 <Clock className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-[#14243A]">
+              <h3 className="mt-4 text-base font-bold text-[#1C1917]">
                 Silence Never Means Acceptance
               </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-2 text-sm text-[#44403C] leading-relaxed">
                 If a citizen does not respond, the complaint stays{" "}
                 <strong>Awaiting Verification</strong> — never auto-approved or counted as a
                 verified fix.
@@ -210,14 +210,14 @@ export default function LandingPage() {
           </RevealOnScroll>
 
           <RevealOnScroll delayMs={180}>
-            <div className="h-full rounded-md border border-slate-200 bg-white p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-50 text-[#0F9D8A]">
+            <div className="h-full rounded-md border border-[#DDD7CB] bg-white p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#FDF8F5] text-[#9A3412]">
                 <Lock className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-[#14243A]">
+              <h3 className="mt-4 text-base font-bold text-[#1C1917]">
                 Public Proof, Private Citizens
               </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-2 text-sm text-[#44403C] leading-relaxed">
                 Citizens&apos; names, phone numbers, and private details are stripped before data
                 reaches the Public Transparency Dashboard and Complaint Map.
               </p>
@@ -229,39 +229,39 @@ export default function LandingPage() {
       {/* Three Portal Cards with directional reveals & subtle center parallax */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 w-full">
         <RevealOnScroll className="text-center max-w-2xl mx-auto mb-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0F9D8A]">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#9A3412]">
             Three Connected Interfaces
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14243A]">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#1C1917]">
             Choose Your Portal
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[#44403C]">
             Every action performed in one portal updates the others immediately using shared state.
           </p>
         </RevealOnScroll>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           <RevealOnScroll direction="left" delayMs={0} className="h-full">
-            <div className="h-full flex flex-col rounded-md border border-slate-200 bg-white p-7 hover:border-blue-300 transition">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-blue-50 text-[#2563EB]">
+            <div className="h-full flex flex-col rounded-md border border-[#DDD7CB] bg-white p-7 hover:border-[#B8B0A0] transition">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#EFECE5] text-[#9A3412]">
                 <Users className="h-5 w-5" />
               </div>
-              <h3 className="mt-5 text-xl font-bold text-[#14243A]">Citizen Portal</h3>
-              <p className="mt-2 text-sm text-slate-600 flex-1 leading-relaxed">
+              <h3 className="mt-5 text-xl font-bold text-[#1C1917]">Citizen Portal</h3>
+              <p className="mt-2 text-sm text-[#44403C] flex-1 leading-relaxed">
                 Submit geo-tagged grievances, track real-time timelines, compare before/after
                 evidence, and confirm or dispute every claimed closure.
               </p>
-              <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+              <ul className="mt-4 space-y-1.5 text-xs text-[#44403C]">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Interactive map picker &amp; photo upload
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#166534]" /> Interactive map picker &amp; photo upload
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Before/after slider verification
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#166534]" /> Before/after slider verification
                 </li>
               </ul>
               <Link
                 href="/citizen/login"
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#9A3412] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#7C2D12] transition"
               >
                 Enter Citizen Portal <ArrowRight className="h-4 w-4" />
               </Link>
@@ -270,8 +270,8 @@ export default function LandingPage() {
 
           <ParallaxLayer speed={0.07} maxOffset={18} className="h-full">
             <RevealOnScroll direction="scale" delayMs={100} className="h-full">
-              <div className="h-full flex flex-col rounded-md border border-slate-800 bg-[#14243A] p-7 text-white transition">
-                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white/10 text-teal-300">
+              <div className="h-full flex flex-col rounded-md border border-slate-800 bg-[#1C1917] p-7 text-white transition">
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-white/10 text-[#FDBA74]">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <h3 className="mt-5 text-xl font-bold">Officer Portal</h3>
@@ -281,15 +281,15 @@ export default function LandingPage() {
                 </p>
                 <ul className="mt-4 space-y-1.5 text-xs text-slate-300">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF]" /> Automated CES &amp; dHash checks
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#B45309]" /> Automated CES &amp; dHash checks
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#2DD4BF]" /> Cannot self-verify citizen closures
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#B45309]" /> Cannot self-verify citizen closures
                   </li>
                 </ul>
                 <Link
                   href="/officer/login"
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#0F9D8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0B7D6E] transition"
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#9A3412] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#7C2D12] transition"
                 >
                   Enter Officer Portal <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -298,28 +298,28 @@ export default function LandingPage() {
           </ParallaxLayer>
 
           <RevealOnScroll direction="right" delayMs={160} className="h-full">
-            <div className="h-full flex flex-col rounded-md border border-slate-200 bg-white p-7 hover:border-teal-300 transition">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-teal-50 text-[#0F9D8A]">
+            <div className="h-full flex flex-col rounded-md border border-[#DDD7CB] bg-white p-7 hover:border-[#D9B19F] transition">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#FDF8F5] text-[#9A3412]">
                 <Eye className="h-5 w-5" />
               </div>
-              <h3 className="mt-5 text-xl font-bold text-[#14243A]">
+              <h3 className="mt-5 text-xl font-bold text-[#1C1917]">
                 Public Transparency
               </h3>
-              <p className="mt-2 text-sm text-slate-600 flex-1 leading-relaxed">
+              <p className="mt-2 text-sm text-[#44403C] flex-1 leading-relaxed">
                 Open access — no login required. Inspect department-wise Truth Gap metrics,
                 SLA breaches, anonymized complaint map, and CSV export.
               </p>
-              <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+              <ul className="mt-4 space-y-1.5 text-xs text-[#44403C]">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Claimed vs. Verified Truth Gap
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#166534]" /> Claimed vs. Verified Truth Gap
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" /> Zero personal data exposed
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#166534]" /> Zero personal data exposed
                 </li>
               </ul>
               <Link
                 href="/public"
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#14243A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3352] transition"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-[#1C1917] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#292524] transition"
               >
                 Open Public Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
@@ -329,13 +329,13 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="how-it-works" className="bg-white border-y border-slate-200 py-16">
+      <section id="how-it-works" className="bg-white border-y border-[#DDD7CB] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealOnScroll className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#9A3412]">
               Close-The-Loop Workflow
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14243A]">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#1C1917]">
               How SATYAPAN Works
             </h2>
           </RevealOnScroll>
@@ -370,15 +370,15 @@ export default function LandingPage() {
               const Icon = item.icon;
               return (
                 <RevealOnScroll key={item.step} delayMs={idx * 90}>
-                  <div className="h-full rounded-md border border-slate-200 bg-[#F5F7FA] p-5">
-                    <span className="text-xs font-bold tracking-widest text-[#0F9D8A]">
+                  <div className="h-full rounded-md border border-[#DDD7CB] bg-[#F6F4EF] p-5">
+                    <span className="text-xs font-bold tracking-widest text-[#9A3412]">
                       STEP {item.step}
                     </span>
-                    <div className="mt-3 flex h-10 w-10 items-center justify-center rounded-md bg-[#14243A] text-white">
+                    <div className="mt-3 flex h-10 w-10 items-center justify-center rounded-md bg-[#1C1917] text-white">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 text-base font-bold text-[#14243A]">{item.title}</h3>
-                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className="mt-4 text-base font-bold text-[#1C1917]">{item.title}</h3>
+                    <p className="mt-1.5 text-xs text-[#44403C] leading-relaxed">{item.desc}</p>
                   </div>
                 </RevealOnScroll>
               );
@@ -388,7 +388,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#14243A] text-slate-300 py-10 mt-auto">
+      <footer className="bg-[#1C1917] text-slate-300 py-10 mt-auto">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <SatyapanLogo dark size="md" subtitle />

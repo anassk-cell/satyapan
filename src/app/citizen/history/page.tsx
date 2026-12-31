@@ -54,8 +54,8 @@ export default function CitizenHistoryPage() {
     <PortalShell portal="citizen">
       <div className="space-y-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#14243A]">Complaint History</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl font-semibold font-display text-[#1C1917]">Complaint History</h1>
+          <p className="mt-1 text-sm text-[#44403C]">
             Search and review all your submitted grievances, verification outcomes, and disputes.
           </p>
         </div>
@@ -69,8 +69,8 @@ export default function CitizenHistoryPage() {
                 onClick={() => setTab(t.id)}
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   tab === t.id
-                    ? "bg-[#14243A] text-white"
-                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "bg-[#1C1917] text-white"
+                    : "bg-white border border-[#DDD7CB] text-[#44403C] hover:bg-[#F6F4EF]"
                 }`}
               >
                 {t.label}
@@ -84,28 +84,28 @@ export default function CitizenHistoryPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ID, title, department..."
-              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs focus:border-[#2563EB] outline-none"
+              className="w-full rounded-md border border-[#DDD7CB] bg-white pl-9 pr-3 py-2 text-xs focus:border-[#9A3412] outline-none"
             />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div className="rounded-md border border-[#DDD7CB] bg-white shadow-xs overflow-hidden">
           {filtered.length === 0 ? (
             <div className="p-10 text-center space-y-2">
               <Filter className="h-7 w-7 text-slate-300 mx-auto" />
-              <p className="text-sm font-bold text-slate-700">No matching complaints</p>
-              <p className="text-xs text-slate-500">Try clearing your search or changing filters.</p>
+              <p className="text-sm font-bold text-[#292524]">No matching complaints</p>
+              <p className="text-xs text-[#57534E]">Try clearing your search or changing filters.</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
               {filtered.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 hover:bg-slate-50/70 transition"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 hover:bg-[#F6F4EF]/70 transition"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-[#2563EB]">{c.id}</span>
+                      <span className="font-mono text-xs font-bold text-[#9A3412]">{c.id}</span>
                       <StatusBadge status={c.status} size="xs" />
                       {c.reopenCount > 0 && (
                         <span className="rounded bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
@@ -113,8 +113,8 @@ export default function CitizenHistoryPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-sm font-bold text-[#14243A]">{c.title}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm font-bold text-[#1C1917]">{c.title}</p>
+                    <p className="text-xs text-[#57534E]">
                       {c.departmentName} • {c.ward} • Filed {formatDate(c.createdAt)}
                     </p>
                   </div>
@@ -122,14 +122,14 @@ export default function CitizenHistoryPage() {
                     {c.status === "Awaiting Citizen Verification" && (
                       <Link
                         href={`/citizen/complaints/${c.id}/verify`}
-                        className="rounded-lg bg-[#0F9D8A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0B7D6E]"
+                        className="rounded-lg bg-[#9A3412] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#7C2D12]"
                       >
                         Verify Resolution
                       </Link>
                     )}
                     <Link
                       href={`/citizen/complaints/${c.id}`}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded-lg border border-[#DDD7CB] bg-white px-3 py-1.5 text-xs font-semibold text-[#292524] hover:bg-[#F6F4EF]"
                     >
                       Track Timeline
                     </Link>

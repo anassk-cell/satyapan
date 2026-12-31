@@ -33,12 +33,12 @@ export default function TrackPage() {
     <PortalShell portal="public">
       <div className="mx-auto max-w-3xl py-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-[#0F9D8A]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF8F5] px-3 py-1 text-xs font-bold text-[#9A3412]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Live Status &amp; Verification Lookup
           </div>
-          <h1 className="text-3xl font-extrabold text-[#14243A]">Track a Complaint</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-3xl font-semibold font-display text-[#1C1917]">Track a Complaint</h1>
+          <p className="text-sm text-[#44403C]">
             Enter your unique Complaint ID to view its 7-stage verification timeline and evidence
             status.
           </p>
@@ -46,7 +46,7 @@ export default function TrackPage() {
 
         <form
           onSubmit={handleTrack}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
+          className="rounded-md border border-[#DDD7CB] bg-white p-6 shadow-sm space-y-4"
         >
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -56,12 +56,12 @@ export default function TrackPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Enter Complaint ID (e.g., GRV-2041)"
-                className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-3 text-sm font-medium focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100 outline-none"
+                className="w-full rounded-md border border-[#C4BCB0] pl-10 pr-4 py-3 text-sm font-medium focus:border-[#9A3412] focus:ring-2 focus:ring-blue-100 outline-none"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-[#14243A] px-6 py-3 text-sm font-bold text-white hover:bg-[#1E3352] transition cursor-pointer"
+              className="rounded-md bg-[#1C1917] px-6 py-3 text-sm font-bold text-white hover:bg-[#292524] transition cursor-pointer"
             >
               Track Status
             </button>
@@ -69,8 +69,8 @@ export default function TrackPage() {
           {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
         </form>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="rounded-md border border-[#DDD7CB] bg-white p-5 space-y-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#57534E]">
             Recent Sample IDs (Click to Open)
           </p>
           <div className="divide-y divide-slate-100">
@@ -78,15 +78,15 @@ export default function TrackPage() {
               <Link
                 key={c.id}
                 href={`/citizen/complaints/${c.id}`}
-                className="flex items-center justify-between gap-4 py-3 hover:bg-slate-50 px-2 rounded-lg transition"
+                className="flex items-center justify-between gap-4 py-3 hover:bg-[#F6F4EF] px-2 rounded-lg transition"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-bold text-[#2563EB]">{c.id}</span>
+                    <span className="font-mono text-xs font-bold text-[#9A3412]">{c.id}</span>
                     <StatusBadge status={c.status} size="xs" />
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-[#14243A] truncate">{c.title}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1 text-sm font-semibold text-[#1C1917] truncate">{c.title}</p>
+                  <p className="text-xs text-[#57534E]">
                     {c.ward} • Filed {formatDate(c.createdAt)}
                   </p>
                 </div>

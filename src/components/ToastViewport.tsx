@@ -17,12 +17,12 @@ export function ToastViewport() {
       {toasts.map((t) => {
         const style =
           t.variant === "success"
-            ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+            ? "border-[#B7D7C1] bg-[#F0F7F2] text-emerald-950"
             : t.variant === "danger"
               ? "border-red-200 bg-red-50 text-red-950"
               : t.variant === "warning"
                 ? "border-amber-200 bg-amber-50 text-amber-950"
-                : "border-slate-200 bg-white text-slate-900";
+                : "border-[#DDD7CB] bg-white text-[#1C1917]";
         const Icon =
           t.variant === "success"
             ? CheckCircle2
@@ -35,7 +35,7 @@ export function ToastViewport() {
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg transition-all",
+              "pointer-events-auto flex items-start gap-3 rounded-md border p-3.5 shadow-lg transition-all",
               style
             )}
           >

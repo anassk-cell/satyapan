@@ -10,7 +10,7 @@ export function SatyapanLogo({
   size?: "sm" | "md" | "lg";
   subtitle?: boolean;
 }) {
-  const iconSize = size === "sm" ? 28 : size === "lg" ? 42 : 34;
+  const iconSize = size === "sm" ? 28 : size === "lg" ? 40 : 32;
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <svg
@@ -25,19 +25,19 @@ export function SatyapanLogo({
         <rect
           width="40"
           height="40"
-          rx="10"
-          fill={dark ? "#0F9D8A" : "#14243A"}
+          rx="6"
+          fill={dark ? "#9A3412" : "#1C1917"}
         />
         <path
-          d="M20 7L30 11.2V19.6C30 26.2 25.7 31.3 20 33C14.3 31.3 10 26.2 10 19.6V11.2L20 7Z"
-          stroke={dark ? "#FFFFFF" : "#0F9D8A"}
-          strokeWidth="2.4"
+          d="M20 7.5L29.5 11.4V19.6C29.5 25.9 25.4 30.8 20 32.5C14.6 30.8 10.5 25.9 10.5 19.6V11.4L20 7.5Z"
+          stroke={dark ? "#FDE68A" : "#D6CFC2"}
+          strokeWidth="2.1"
           strokeLinejoin="round"
         />
         <path
-          d="M15.2 20.1L18.6 23.5L25.4 16.5"
+          d="M15.4 20.1L18.6 23.3L25.1 16.8"
           stroke="#FFFFFF"
-          strokeWidth="2.8"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -45,9 +45,9 @@ export function SatyapanLogo({
       <div className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-extrabold tracking-tight",
+            "font-display font-bold tracking-tight",
             size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg",
-            dark ? "text-white" : "text-[#14243A]"
+            dark ? "text-white" : "text-[#1C1917]"
           )}
         >
           SATYAPAN
@@ -55,8 +55,8 @@ export function SatyapanLogo({
         {subtitle && (
           <span
             className={cn(
-              "text-[10px] font-semibold uppercase tracking-[0.12em] mt-0.5",
-              dark ? "text-teal-200" : "text-[#0F9D8A]"
+              "text-[10px] font-medium tracking-[0.08em] uppercase mt-0.5",
+              dark ? "text-stone-300" : "text-[#57534E]"
             )}
           >
             Proof Before Closure

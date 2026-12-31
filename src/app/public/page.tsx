@@ -100,12 +100,12 @@ export default function PublicDashboardPage() {
     <PortalShell portal="public">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD7CB] pb-5">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#14243A]">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1917]">
               Public Transparency Dashboard
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-[#44403C]">
               Officer-claimed closures compared against citizen-verified resolutions. No personal citizen data is published here.
             </p>
           </div>
@@ -113,13 +113,13 @@ export default function PublicDashboardPage() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#14243A] hover:bg-slate-50 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#C4BCB0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] hover:bg-[#F6F4EF] transition cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5 text-[#0F9D8A]" /> Export CSV
+              <Download className="h-3.5 w-3.5 text-[#9A3412]" /> Export CSV
             </button>
             <Link
               href="/public/map"
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#14243A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E3352] transition"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#1C1917] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#292524] transition"
             >
               <MapPin className="h-3.5 w-3.5" /> Complaint Map
             </Link>
@@ -168,7 +168,7 @@ export default function PublicDashboardPage() {
         </div>
 
         {/* Truth Gap Summary Panel */}
-        <div className="rounded-md border border-slate-200 bg-[#14243A] text-white p-5 sm:p-6">
+        <div className="rounded-md border border-[#DDD7CB] bg-[#1C1917] text-white p-5 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 space-y-2.5">
               <p className="text-xs font-medium text-slate-300">
@@ -193,30 +193,30 @@ export default function PublicDashboardPage() {
               </div>
               <div className="h-3 w-full rounded-sm overflow-hidden flex bg-slate-800">
                 <div
-                  className="bg-[#16A34A] transition-all duration-500"
+                  className="bg-[#166534] transition-all duration-500"
                   style={{ width: `${verifiedPct}%` }}
                   title={`Citizen Verified: ${verifiedPct}%`}
                 />
                 <div
-                  className="bg-[#F59E0B] transition-all duration-500"
+                  className="bg-[#B45309] transition-all duration-500"
                   style={{ width: `${awaitingPct}%` }}
                   title={`Awaiting Verification: ${awaitingPct}%`}
                 />
                 <div
-                  className="bg-[#DC2626] transition-all duration-500"
+                  className="bg-[#991B1B] transition-all duration-500"
                   style={{ width: `${disputedPct}%` }}
                   title={`Disputed: ${disputedPct}%`}
                 />
               </div>
               <div className="flex flex-wrap gap-4 text-[11px] text-slate-300 tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-xs bg-[#16A34A]" /> Verified ({m.citizenVerifiedClosures})
+                  <span className="h-2 w-2 rounded-xs bg-[#166534]" /> Verified ({m.citizenVerifiedClosures})
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-xs bg-[#F59E0B]" /> Awaiting ({m.awaitingVerification})
+                  <span className="h-2 w-2 rounded-xs bg-[#B45309]" /> Awaiting ({m.awaitingVerification})
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-xs bg-[#DC2626]" /> Disputed ({m.disputedClosures})
+                  <span className="h-2 w-2 rounded-xs bg-[#991B1B]" /> Disputed ({m.disputedClosures})
                 </span>
               </div>
             </div>
@@ -225,21 +225,21 @@ export default function PublicDashboardPage() {
 
         {/* Analytics Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-md border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
+          <div className="lg:col-span-7 rounded-md border border-[#DDD7CB] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#1C1917] mb-0.5">
               Department-wise Comparison
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-[#57534E] mb-4">
               Officer-claimed closures vs. citizen-verified resolutions vs. disputed items.
             </p>
             <DepartmentComparisonChart data={deptRows} />
           </div>
 
-          <div className="lg:col-span-5 rounded-md border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
+          <div className="lg:col-span-5 rounded-md border border-[#DDD7CB] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#1C1917] mb-0.5">
               Complaint Categories
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-[#57534E] mb-4">
               Volume received vs. verified fixes by category.
             </p>
             <CategoryBarChart data={categories} />
@@ -248,33 +248,33 @@ export default function PublicDashboardPage() {
 
         {/* Analytics Charts Row 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-8 rounded-md border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
+          <div className="lg:col-span-8 rounded-md border border-[#DDD7CB] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#1C1917] mb-0.5">
               Monthly Activity
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-[#57534E] mb-4">
               Computed directly from complaint record timestamps.
             </p>
             <MonthlyTrendsChart data={monthly} />
           </div>
 
-          <div className="lg:col-span-4 rounded-md border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-bold text-[#14243A] mb-3">
+          <div className="lg:col-span-4 rounded-md border border-[#DDD7CB] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#1C1917] mb-3">
               Wards
             </h2>
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {wards.map((w) => (
                 <div
                   key={w.ward}
-                  className="flex items-center justify-between text-xs border-b border-slate-100 pb-2 last:border-0"
+                  className="flex items-center justify-between text-xs border-b border-[#EFECE5] pb-2 last:border-0"
                 >
                   <div>
-                    <p className="font-semibold text-[#14243A]">{w.ward}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-semibold text-[#1C1917]">{w.ward}</p>
+                    <p className="text-[11px] text-[#57534E]">
                       {w.verified} verified · {w.disputed} disputed
                     </p>
                   </div>
-                  <span className="font-bold text-[#14243A] tabular-nums">
+                  <span className="font-bold text-[#1C1917] tabular-nums">
                     {w.total}
                   </span>
                 </div>
@@ -284,24 +284,24 @@ export default function PublicDashboardPage() {
         </div>
 
         {/* Anonymized Transparency Ledger */}
-        <div className="rounded-md border border-slate-200 bg-white overflow-hidden">
-          <div className="border-b border-slate-200 px-5 py-3.5 flex items-center justify-between flex-wrap gap-2">
+        <div className="rounded-md border border-[#DDD7CB] bg-white overflow-hidden">
+          <div className="border-b border-[#DDD7CB] px-5 py-3.5 flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#14243A]">
+              <h2 className="text-sm font-bold text-[#1C1917]">
                 Public Grievance Ledger
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#57534E]">
                 Names, phone numbers, emails, and exact street addresses are excluded.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-              <Lock className="h-3.5 w-3.5 text-[#0F9D8A]" /> PII excluded
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#57534E]">
+              <Lock className="h-3.5 w-3.5 text-[#9A3412]" /> PII excluded
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                <tr className="bg-[#F6F4EF] border-b border-[#DDD7CB] text-[11px] font-semibold text-[#57534E]">
                   <th className="px-4 py-2.5">ID</th>
                   <th className="px-4 py-2.5">Category</th>
                   <th className="px-4 py-2.5">Department</th>
@@ -313,18 +313,18 @@ export default function PublicDashboardPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {publicLedger.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5 font-mono font-semibold text-[#1D4ED8] whitespace-nowrap">{row.id}</td>
-                    <td className="px-4 py-2.5 font-medium text-[#14243A] whitespace-nowrap">{row.category}</td>
-                    <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{row.departmentName}</td>
-                    <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{row.ward}</td>
-                    <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(row.createdAt)}</td>
+                  <tr key={row.id} className="hover:bg-[#F6F4EF]">
+                    <td className="px-4 py-2.5 font-mono font-semibold text-[#7C2D12] whitespace-nowrap">{row.id}</td>
+                    <td className="px-4 py-2.5 font-medium text-[#1C1917] whitespace-nowrap">{row.category}</td>
+                    <td className="px-4 py-2.5 text-[#44403C] whitespace-nowrap">{row.departmentName}</td>
+                    <td className="px-4 py-2.5 text-[#44403C] whitespace-nowrap">{row.ward}</td>
+                    <td className="px-4 py-2.5 text-[#57534E] whitespace-nowrap">{formatDate(row.createdAt)}</td>
                     <td className="px-4 py-2.5 tabular-nums font-semibold whitespace-nowrap">
                       {row.cesScore !== null ? (
                         <span
                           className={
                             row.cesScore >= 80
-                              ? "text-emerald-700"
+                              ? "text-[#166534]"
                               : row.cesScore >= 55
                                 ? "text-amber-700"
                                 : "text-red-700"

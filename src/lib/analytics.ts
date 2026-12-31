@@ -119,31 +119,31 @@ export function computeStatusDistribution(complaints: Complaint[]) {
     {
       name: "Citizen Verified",
       value: complaints.filter((c) => isVerifiedStatus(c.status)).length,
-      color: "#16A34A",
+      color: "#166534",
     },
     {
       name: "Awaiting Verification",
       value: complaints.filter(
         (c) => c.status === "Awaiting Citizen Verification" || c.status === "Evidence Submitted"
       ).length,
-      color: "#F59E0B",
+      color: "#B45309",
     },
     {
       name: "In Progress",
       value: complaints.filter((c) => c.status === "In Progress").length,
-      color: "#2563EB",
+      color: "#44403C",
     },
     {
       name: "Pending / Assigned",
       value: complaints.filter(
         (c) => c.status === "Submitted" || c.status === "Received" || c.status === "Assigned"
       ).length,
-      color: "#64748B",
+      color: "#A8A29E",
     },
     {
       name: "Disputed / Reopened",
       value: complaints.filter((c) => c.status === "Disputed / Reopened").length,
-      color: "#DC2626",
+      color: "#991B1B",
     },
     {
       name: "Escalated",
