@@ -49,25 +49,25 @@ export default function OfficerDashboardPage() {
     <PortalShell portal="officer">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD7CB] pb-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1917]">
               Officer Dashboard
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#57534E]">
               Assigned complaints, SLA deadlines, and disputed closures.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               href="/officer/radar"
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#C4BCB0] bg-white px-3.5 py-2 text-xs font-medium text-[#292524] hover:bg-[#F6F4EF] transition"
             >
               Radar
             </Link>
             <Link
               href="/officer/complaints"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#14243A] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1E3352] transition"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#1C1917] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#292524] transition"
             >
               View Queue <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -102,36 +102,36 @@ export default function OfficerDashboardPage() {
         {/* Needs Attention — quiet panel with pulsing red border to catch the eye */}
         {escalations.length > 0 && (
           <div className="rounded-md border border-red-400/60 bg-white overflow-hidden pulse-border-red">
-            <div className="border-b border-slate-200 px-5 py-3 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">
+            <div className="border-b border-[#DDD7CB] px-5 py-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-[#1C1917]">
                 Needs attention{" "}
-                <span className="ml-1 font-normal text-slate-500 tabular-nums">
+                <span className="ml-1 font-normal text-[#57534E] tabular-nums">
                   ({escalations.length})
                 </span>
               </h2>
               <Link
                 href="/officer/complaints?filter=Disputed"
-                className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                className="text-xs font-medium text-[#44403C] hover:text-[#1C1917]"
               >
                 View all →
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-slate-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-[#EFECE5]">
               {escalations.slice(0, 4).map((c) => {
                 const sla = formatRelativeSla(c.slaDeadline, false);
                 return (
                   <Link
                     key={c.id}
                     href={`/officer/complaints/${c.id}`}
-                    className="bg-white px-5 py-3.5 hover:bg-slate-50 transition flex items-start justify-between gap-3"
+                    className="bg-white px-5 py-3.5 hover:bg-[#F6F4EF] transition flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="font-mono text-xs text-slate-500">{c.id}</span>
+                        <span className="font-mono text-xs text-[#57534E]">{c.id}</span>
                         <StatusBadge status={c.status} size="xs" />
                       </div>
-                      <p className="mt-1 text-sm font-medium text-slate-900 truncate">{c.title}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="mt-1 text-sm font-medium text-[#1C1917] truncate">{c.title}</p>
+                      <p className="text-xs text-[#57534E] mt-0.5">
                         {c.ward} ·{" "}
                         <span className={sla.breached ? "text-red-700 font-medium" : ""}>
                           {sla.label}
@@ -148,14 +148,14 @@ export default function OfficerDashboardPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* High-Priority Complaints */}
-          <div className="lg:col-span-7 rounded-md border border-slate-200 bg-white overflow-hidden">
-            <div className="border-b border-slate-200 px-5 py-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">
+          <div className="lg:col-span-7 rounded-md border border-[#DDD7CB] bg-white overflow-hidden">
+            <div className="border-b border-[#DDD7CB] px-5 py-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-[#1C1917]">
                 High-priority complaints
               </h2>
               <Link
                 href="/officer/complaints"
-                className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                className="text-xs font-medium text-[#44403C] hover:text-[#1C1917]"
               >
                 Full queue →
               </Link>
@@ -164,16 +164,16 @@ export default function OfficerDashboardPage() {
               {highPriority.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50 transition"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F6F4EF] transition"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-mono text-xs text-slate-500">{c.id}</span>
+                      <span className="font-mono text-xs text-[#57534E]">{c.id}</span>
                       <PriorityBadge priority={c.priority} />
                       <StatusBadge status={c.status} size="xs" />
                     </div>
-                    <p className="mt-1 text-sm font-medium text-slate-900 truncate">{c.title}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-1 text-sm font-medium text-[#1C1917] truncate">{c.title}</p>
+                    <p className="text-xs text-[#57534E]">
                       {c.ward} · {c.departmentName}
                     </p>
                   </div>
@@ -181,14 +181,14 @@ export default function OfficerDashboardPage() {
                     {c.status === "In Progress" && (
                       <Link
                         href={`/officer/complaints/${c.id}/evidence`}
-                        className="rounded-md bg-[#14243A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E3352] transition"
+                        className="rounded-md bg-[#1C1917] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#292524] transition"
                       >
                         Submit evidence
                       </Link>
                     )}
                     <Link
                       href={`/officer/complaints/${c.id}`}
-                      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
+                      className="rounded-md border border-[#C4BCB0] bg-white px-3 py-1.5 text-xs font-medium text-[#292524] hover:bg-[#F6F4EF] transition"
                     >
                       Open
                     </Link>
@@ -199,10 +199,10 @@ export default function OfficerDashboardPage() {
           </div>
 
           {/* Upcoming SLAs */}
-          <div className="lg:col-span-5 rounded-md border border-slate-200 bg-white overflow-hidden">
-            <div className="border-b border-slate-200 px-5 py-3 flex items-center gap-2">
-              <Clock className="h-3.5 w-3.5 text-slate-500" />
-              <h2 className="text-sm font-semibold text-slate-900">Upcoming SLAs</h2>
+          <div className="lg:col-span-5 rounded-md border border-[#DDD7CB] bg-white overflow-hidden">
+            <div className="border-b border-[#DDD7CB] px-5 py-3 flex items-center gap-2">
+              <Clock className="h-3.5 w-3.5 text-[#57534E]" />
+              <h2 className="text-sm font-semibold text-[#1C1917]">Upcoming SLAs</h2>
             </div>
             <div className="divide-y divide-slate-100">
               {upcomingSla.map((c) => {
@@ -211,12 +211,12 @@ export default function OfficerDashboardPage() {
                   <Link
                     key={c.id}
                     href={`/officer/complaints/${c.id}`}
-                    className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50 transition"
+                    className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F6F4EF] transition"
                   >
                     <div className="min-w-0">
-                      <span className="font-mono text-xs text-slate-500">{c.id}</span>
-                      <p className="text-sm font-medium text-slate-900 truncate">{c.title}</p>
-                      <p className="text-xs text-slate-500">{c.status}</p>
+                      <span className="font-mono text-xs text-[#57534E]">{c.id}</span>
+                      <p className="text-sm font-medium text-[#1C1917] truncate">{c.title}</p>
+                      <p className="text-xs text-[#57534E]">{c.status}</p>
                     </div>
                     <span
                       className={`shrink-0 text-xs tabular-nums ${
@@ -224,7 +224,7 @@ export default function OfficerDashboardPage() {
                           ? "font-semibold text-red-700"
                           : sla.urgent
                             ? "font-medium text-amber-700"
-                            : "text-slate-500"
+                            : "text-[#57534E]"
                       }`}
                     >
                       {sla.label}

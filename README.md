@@ -61,12 +61,35 @@ CES is strictly an **evidence-quality indicator**, not proof of resolution—cit
 
 ## Local Setup
 
+### 1. Backend (FastAPI + SQLite)
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+SQLite (`satyapan.db`) is created and seeded automatically on first boot (including `GRV-2041`).
+
+### 2. Frontend (Next.js)
 ```bash
 npm install
 npm run dev
 ```
+Open `http://localhost:3000`. When the backend is reachable at `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:8000`), all state syncs live with SQLite. If the backend isn't running, the frontend falls back automatically to `localStorage`.
 
-Open `http://localhost:3000`. All changes across tabs sync live via browser `storage` events.
+### Backend API Endpoints
+| Method & Path | Purpose |
+| :--- | :--- |
+| `GET /health` | Health check |
+| `GET /api/complaints` | List complaints with evidence, verifications, and audit chain |
+| `POST /api/complaints` | Register a new complaint (auto-routes department SLA + chained audit log) |
+| `POST /api/complaints/{id}/transition` | Enforce `can_transition()` server-side (`403` on illegal/self-verify transitions) |
+| `POST /api/complaints/{id}/evidence` | Compute CES server-side, move to `Awaiting Citizen Verification` |
+| `POST /api/complaints/{id}/verify` | Citizen confirms closure (`Citizen Verified` / `Resolved After Re-verification`) |
+| `POST /api/complaints/{id}/dispute` | Citizen disputes closure (`Disputed / Reopened` or auto-`Escalated`) |
+| `GET /api/complaints/{id}/audit/verify` | Verify SHA-256 hash chain integrity for a complaint |
+| `GET /api/public/ledger` | **Server-side PII-stripped** public ledger (rounded ~100 m coords) |
+| `GET /api/public/metrics` | Live Truth Gap & summary metrics |
+| `POST /api/demo/reset` | Wipe and re-seed demo records |
 
 ### Quick Judge Demo Flow
 1. Open **`/public`** and note the current **Truth Gap** (`Officer-Claimed − Citizen-Verified`).

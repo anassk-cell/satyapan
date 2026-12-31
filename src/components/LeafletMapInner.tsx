@@ -18,10 +18,10 @@ export interface MapMarkerItem {
 }
 
 function getMarkerColor(status: ComplaintStatus): string {
-  if (isVerifiedStatus(status)) return "#16A34A";
-  if (status === "Awaiting Citizen Verification" || status === "Evidence Submitted") return "#F59E0B";
-  if (status === "Disputed / Reopened" || status === "Escalated") return "#DC2626";
-  if (status === "In Progress") return "#2563EB";
+  if (isVerifiedStatus(status)) return "#166534";
+  if (status === "Awaiting Citizen Verification" || status === "Evidence Submitted") return "#B45309";
+  if (status === "Disputed / Reopened" || status === "Escalated") return "#991B1B";
+  if (status === "In Progress") return "#9A3412";
   return "#64748B";
 }
 
@@ -101,7 +101,7 @@ export default function LeafletMapInner({
         radius: 10,
         color: "#FFFFFF",
         weight: 3,
-        fillColor: "#2563EB",
+        fillColor: "#9A3412",
         fillOpacity: 1,
       })
         .bindPopup(
@@ -111,9 +111,9 @@ export default function LeafletMapInner({
 
       L.circle([pickedLocation.lat, pickedLocation.lng], {
         radius: 160,
-        color: "#2563EB",
+        color: "#9A3412",
         weight: 1,
-        fillColor: "#2563EB",
+        fillColor: "#9A3412",
         fillOpacity: 0.12,
       }).addTo(group);
       return;
@@ -146,13 +146,13 @@ export default function LeafletMapInner({
 
       const privacyNote =
         mode === "public"
-          ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid #e2e8f0;font-size:10px;color:#0F9D8A;font-weight:600;">Anonymized • Citizen PII Hidden</div>`
+          ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid #e2e8f0;font-size:10px;color:#9A3412;font-weight:600;">Anonymized • Citizen PII Hidden</div>`
           : "";
 
       circle.bindPopup(
         `<div style="min-width:190px;font-family:system-ui,sans-serif;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <strong style="font-size:12px;color:#14243A;">${m.id}</strong>
+            <strong style="font-size:12px;color:#1C1917;">${m.id}</strong>
             <span style="font-size:10px;font-weight:700;color:${color};">${m.status}</span>
           </div>
           <div style="font-size:12px;color:#1F2937;margin-top:4px;font-weight:600;">${m.label}</div>
@@ -174,7 +174,7 @@ export default function LeafletMapInner({
     <div
       ref={containerRef}
       style={{ height }}
-      className="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-100"
+      className="w-full rounded-md overflow-hidden border border-[#DDD7CB] bg-[#EFECE5]"
     />
   );
 }

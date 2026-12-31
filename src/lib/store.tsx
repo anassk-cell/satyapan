@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createChainedAuditLog } from "./audit";
 import { calculateCES } from "./ces";
 import { buildInitialState, DEMO_CITIZEN, DEMO_OFFICER, getDepartmentForCategory } from "./seed-data";
@@ -16,6 +16,7 @@ import type {
 } from "./types";
 
 const STORAGE_KEY = "satyapan_state_v1";
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 interface ToastMessage {
   id: string;
@@ -54,6 +55,7 @@ interface SubmitEvidenceInput {
 interface StoreContextValue {
   state: StoreState;
   hydrated: boolean;
+  backendConnected: boolean;
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
   pushToast: (title: string, description: string, variant?: ToastMessage["variant"]) => void;
@@ -85,9 +87,32 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+  });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(detail);
+  }
+  return res.json() as Promise<T>;
+}
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(() => buildInitialState());
   const [hydrated, setHydrated] = useState(false);
+  const [backendConnected, setBackendConnected] = useState(false);
+  const backendRef = useRef(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const dismissToast = useCallback((id: string) => {
@@ -105,24 +130,58 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  // Hydrate from localStorage on client mount
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as StoreState;
-        if (Array.isArray(parsed.complaints) && parsed.complaints.length > 0) {
-          setState(parsed);
-        }
-      }
-    } catch {
-      // Ignore corrupt localStorage and keep seed state
-    } finally {
-      setHydrated(true);
+  const syncFromBackend = useCallback(async () => {
+    const [complaints, notifications] = await Promise.all([
+      apiFetch<Complaint[]>("/api/complaints"),
+      apiFetch<AppNotification[]>("/api/notifications"),
+    ]);
+    let nextNum = 2042;
+    for (const c of complaints) {
+      const match = /^GRV-(\d+)$/.exec(c.id);
+      if (match) nextNum = Math.max(nextNum, Number(match[1]) + 1);
     }
+    setState((prev) => ({
+      ...prev,
+      complaints,
+      notifications,
+      nextComplaintNumber: nextNum,
+    }));
   }, []);
 
-  // Persist changes to localStorage
+  // Hydrate from FastAPI + SQLite backend if available, else localStorage
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        await apiFetch<{ status: string }>("/health");
+        if (!active) return;
+        await syncFromBackend();
+        if (!active) return;
+        backendRef.current = true;
+        setBackendConnected(true);
+      } catch {
+        // Fallback cleanly to localStorage for standalone frontend demos
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw) as StoreState;
+            if (Array.isArray(parsed.complaints) && parsed.complaints.length > 0 && active) {
+              setState(parsed);
+            }
+          }
+        } catch {
+          // keep seed state
+        }
+      } finally {
+        if (active) setHydrated(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [syncFromBackend]);
+
+  // Persist changes to localStorage as local cache / offline fallback
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -132,15 +191,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state, hydrated]);
 
-  // Cross-tab synchronization so multi-tab demos update instantly!
+  // Cross-tab synchronization
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
+      if (e.key === STORAGE_KEY && e.newValue && !backendRef.current) {
         try {
           const parsed = JSON.parse(e.newValue) as StoreState;
-          if (Array.isArray(parsed.complaints)) {
-            setState(parsed);
-          }
+          if (Array.isArray(parsed.complaints)) setState(parsed);
         } catch {
           // ignore
         }
@@ -151,6 +208,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetDemoData = useCallback(() => {
+    if (backendRef.current) {
+      void apiFetch("/api/demo/reset", { method: "POST" })
+        .then(() => syncFromBackend())
+        .then(() =>
+          pushToast(
+            "Database Reset",
+            "SQLite demo records restored to initial state.",
+            "info"
+          )
+        )
+        .catch((err) => pushToast("Reset Failed", String(err.message), "danger"));
+      return;
+    }
     const fresh = buildInitialState();
     setState(fresh);
     try {
@@ -163,7 +233,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       "GRV-2041 and all synthetic records restored to initial demo state.",
       "info"
     );
-  }, [pushToast]);
+  }, [pushToast, syncFromBackend]);
 
   const loginCitizen = useCallback((user: User = DEMO_CITIZEN) => {
     setState((prev) => ({ ...prev, currentCitizen: user }));
@@ -187,13 +257,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const sealAuditLogs = useCallback((complaintId: string, logIds: string[]) => {
+    if (backendRef.current) return; // backend seals with real SHA-256 directly
     setState((prev) => {
       const target = prev.complaints.find((c) => c.id === complaintId);
       if (!target) return prev;
       const snapshot = [...target.auditLogs];
       void (async () => {
         const working = [...snapshot];
-        const sealedById = new Map<string, typeof working[number]>();
+        const sealedById = new Map<string, (typeof working)[number]>();
         for (const id of logIds) {
           const idx = working.findIndex((l) => l.id === id);
           if (idx === -1) continue;
@@ -237,9 +308,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const num = state.nextComplaintNumber;
       const id = `GRV-${num}`;
       const citizen = state.currentCitizen ?? DEMO_CITIZEN;
-
       const logId = `AL-${id}-1`;
-      const newComplaint: Complaint = {
+
+      const optimistic: Complaint = {
         id,
         citizenId: citizen.id,
         citizenName: citizen.name,
@@ -285,7 +356,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         role: "officer",
         complaintId: id,
         title: `New Complaint: ${id}`,
-        message: `${newComplaint.title} (${newComplaint.ward}) awaits review.`,
+        message: `${optimistic.title} (${optimistic.ward}) awaits review.`,
         timestamp: nowIso,
         read: false,
         severity: "info",
@@ -293,11 +364,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       setState((prev) => ({
         ...prev,
-        complaints: [newComplaint, ...prev.complaints],
+        complaints: [optimistic, ...prev.complaints],
         notifications: [notif, ...prev.notifications],
         nextComplaintNumber: prev.nextComplaintNumber + 1,
       }));
-      sealAuditLogs(id, [logId]);
+
+      if (backendRef.current) {
+        void apiFetch<Complaint>("/api/complaints", {
+          method: "POST",
+          body: JSON.stringify({
+            title: input.title,
+            category: input.category,
+            departmentId: input.departmentId,
+            description: input.description,
+            locationAddress: input.locationAddress,
+            ward: input.ward,
+            lat: input.lat,
+            lng: input.lng,
+            photoUrl: input.photoUrl,
+            priority: input.priority,
+            citizenId: citizen.id,
+          }),
+        })
+          .then(() => syncFromBackend())
+          .catch((err) => pushToast("Sync Warning", String(err.message), "warning"));
+      } else {
+        sealAuditLogs(id, [logId]);
+      }
 
       pushToast(
         `Complaint ${id} Filed`,
@@ -305,9 +398,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         "success"
       );
 
-      return newComplaint;
+      return optimistic;
     },
-    [state.currentCitizen, state.nextComplaintNumber, pushToast, sealAuditLogs]
+    [state.currentCitizen, state.nextComplaintNumber, pushToast, sealAuditLogs, syncFromBackend]
   );
 
   const transitionStatus = useCallback(
@@ -353,12 +446,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
         }),
       }));
-      sealAuditLogs(complaintId, [logId]);
+
+      if (backendRef.current) {
+        void apiFetch<Complaint>(`/api/complaints/${complaintId}/transition`, {
+          method: "POST",
+          body: JSON.stringify({ target, actor, actorRole, details }),
+        })
+          .then(() => syncFromBackend())
+          .catch((err) => {
+            void syncFromBackend();
+            pushToast("Transition Rejected", String(err.message), "danger");
+          });
+      } else {
+        sealAuditLogs(complaintId, [logId]);
+      }
 
       pushToast(`${complaintId} Updated`, `Status moved to "${target}".`, "info");
       return { ok: true };
     },
-    [state.complaints, pushToast, sealAuditLogs]
+    [state.complaints, pushToast, sealAuditLogs, syncFromBackend]
   );
 
   const addInternalRemark = useCallback(
@@ -384,9 +490,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
         }),
       }));
+
+      if (backendRef.current) {
+        void apiFetch(`/api/complaints/${complaintId}/remarks`, {
+          method: "POST",
+          body: JSON.stringify({ actor: officer.name, text }),
+        })
+          .then(() => syncFromBackend())
+          .catch((err) => pushToast("Sync Warning", String(err.message), "warning"));
+      }
+
       pushToast("Internal Remark Added", `Logged to ${complaintId} history.`, "success");
     },
-    [state.currentOfficer, pushToast]
+    [state.currentOfficer, pushToast, syncFromBackend]
   );
 
   const submitEvidence = useCallback(
@@ -499,7 +615,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
         notifications: [citizenNotif, ...prev.notifications],
       }));
-      sealAuditLogs(existing.id, [logAId, logBId]);
+
+      if (backendRef.current) {
+        void apiFetch(`/api/complaints/${existing.id}/evidence`, {
+          method: "POST",
+          body: JSON.stringify({
+            officerId: officer.id,
+            actionTaken: input.actionTaken,
+            remarks: input.remarks,
+            beforePhotoUrl: input.beforePhotoUrl,
+            afterPhotoUrl: input.afterPhotoUrl,
+            supportingDocName: input.supportingDocName,
+            completedAt: input.completedAt,
+            gpsDistanceMeters: input.gpsDistanceMeters,
+            metadataTimestampValid: input.metadataTimestampValid,
+            imageHammingDistance: input.imageHammingDistance,
+            imageSimilarityPercent: input.imageSimilarityPercent,
+          }),
+        })
+          .then(() => syncFromBackend())
+          .catch((err) => {
+            void syncFromBackend();
+            pushToast("Evidence Rejected", String(err.message), "danger");
+          });
+      } else {
+        sealAuditLogs(existing.id, [logAId, logBId]);
+      }
 
       pushToast(
         "Evidence Submitted — NOT Yet Verified",
@@ -509,7 +650,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       return { ok: true, cesScore: ces.score };
     },
-    [state.complaints, state.currentOfficer, pushToast, sealAuditLogs]
+    [state.complaints, state.currentOfficer, pushToast, sealAuditLogs, syncFromBackend]
   );
 
   const confirmResolution = useCallback(
@@ -574,7 +715,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
         notifications: [officerNotif, ...prev.notifications],
       }));
-      sealAuditLogs(existing.id, [logId]);
+
+      if (backendRef.current) {
+        void apiFetch(`/api/complaints/${complaintId}/verify`, {
+          method: "POST",
+          body: JSON.stringify({ citizenId: citizen.id, remarks }),
+        })
+          .then(() => syncFromBackend())
+          .catch((err) => {
+            void syncFromBackend();
+            pushToast("Verification Rejected", String(err.message), "danger");
+          });
+      } else {
+        sealAuditLogs(existing.id, [logId]);
+      }
 
       pushToast(
         `${complaintId} Citizen Verified!`,
@@ -583,7 +737,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       return { ok: true };
     },
-    [state.complaints, state.currentCitizen, pushToast, sealAuditLogs]
+    [state.complaints, state.currentCitizen, pushToast, sealAuditLogs, syncFromBackend]
   );
 
   const disputeResolution = useCallback(
@@ -663,7 +817,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
         notifications: [officerNotif, ...prev.notifications],
       }));
-      sealAuditLogs(existing.id, [logId]);
+
+      if (backendRef.current) {
+        void apiFetch(`/api/complaints/${complaintId}/dispute`, {
+          method: "POST",
+          body: JSON.stringify({
+            citizenId: citizen.id,
+            reason,
+            remarks,
+            supportingPhotoUrl,
+          }),
+        })
+          .then(() => syncFromBackend())
+          .catch((err) => {
+            void syncFromBackend();
+            pushToast("Dispute Rejected", String(err.message), "danger");
+          });
+      } else {
+        sealAuditLogs(existing.id, [logId]);
+      }
 
       pushToast(
         shouldEscalate ? `${complaintId} Escalated` : `${complaintId} Disputed & Reopened`,
@@ -672,7 +844,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       return { ok: true };
     },
-    [state.complaints, state.currentCitizen, pushToast, sealAuditLogs]
+    [state.complaints, state.currentCitizen, pushToast, sealAuditLogs, syncFromBackend]
   );
 
   const markNotificationsRead = useCallback((role: "citizen" | "officer") => {
@@ -680,6 +852,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       notifications: prev.notifications.map((n) => (n.role === role ? { ...n, read: true } : n)),
     }));
+    if (backendRef.current) {
+      void apiFetch("/api/notifications/read", {
+        method: "POST",
+        body: JSON.stringify({ role }),
+      }).catch(() => {
+        // ignore transient read sync error
+      });
+    }
   }, []);
 
   return (
@@ -687,6 +867,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       value={{
         state,
         hydrated,
+        backendConnected,
         toasts,
         dismissToast,
         pushToast,

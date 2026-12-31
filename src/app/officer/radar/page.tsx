@@ -36,8 +36,8 @@ export default function OfficerRadarPage() {
     <PortalShell portal="officer">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14243A]">Officer Radar</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-display text-[#1C1917]">Officer Radar</h1>
+          <p className="mt-1 text-sm text-[#44403C]">
             Department accountability telemetry — tracking verified closures, reopens, SLA
             breaches, and Truth Gap.
           </p>
@@ -85,50 +85,50 @@ export default function OfficerRadarPage() {
 
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-extrabold text-[#14243A] mb-1">
+          <div className="lg:col-span-8 rounded-md border border-[#DDD7CB] bg-white p-5 shadow-xs">
+            <h2 className="text-base font-semibold font-display text-[#1C1917] mb-1">
               Department-wise Claimed vs. Citizen-Verified Closures
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-[#57534E] mb-4">
               Visible gap between blue (claimed) and green (verified) bars highlights where
               follow-up verification is needed.
             </p>
             <DepartmentComparisonChart data={deptRows} />
           </div>
 
-          <div className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-extrabold text-[#14243A] mb-1">
+          <div className="lg:col-span-4 rounded-md border border-[#DDD7CB] bg-white p-5 shadow-xs">
+            <h2 className="text-base font-semibold font-display text-[#1C1917] mb-1">
               Status Distribution
             </h2>
-            <p className="text-xs text-slate-500 mb-4">Current lifecycle breakdown.</p>
+            <p className="text-xs text-[#57534E] mb-4">Current lifecycle breakdown.</p>
             <StatusDistributionDonut data={statusDist} />
           </div>
         </div>
 
-        <div className="rounded-md border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
+        <div className="rounded-md border border-[#DDD7CB] bg-white p-5">
+          <h2 className="text-sm font-bold text-[#1C1917] mb-0.5">
             Monthly Activity
           </h2>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-[#57534E] mb-4">
             Computed directly from complaint record timestamps.
           </p>
           <MonthlyTrendsChart data={monthly} />
         </div>
 
         {/* Departments Requiring Attention Table */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-          <div className="border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-extrabold text-[#14243A]">
+        <div className="rounded-md border border-[#DDD7CB] bg-white shadow-xs overflow-hidden">
+          <div className="border-b border-[#EFECE5] px-5 py-4">
+            <h2 className="text-base font-semibold font-display text-[#1C1917]">
               Departments Requiring Attention
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#57534E]">
               Sorted by largest Truth Gap and SLA breaches.
             </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
+                <tr className="bg-[#F6F4EF]/70 border-b border-[#EFECE5] text-[11px] font-bold uppercase text-[#57534E]">
                   <th className="px-5 py-3">Department</th>
                   <th className="px-5 py-3 text-right">Total</th>
                   <th className="px-5 py-3 text-right">Claimed</th>
@@ -140,19 +140,19 @@ export default function OfficerRadarPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {deptRows.map((d) => (
-                  <tr key={d.departmentId} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-bold text-[#14243A]">{d.fullName}</td>
+                  <tr key={d.departmentId} className="hover:bg-[#F6F4EF]">
+                    <td className="px-5 py-3.5 font-bold text-[#1C1917]">{d.fullName}</td>
                     <td className="px-5 py-3.5 text-right tabular-nums">{d.total}</td>
-                    <td className="px-5 py-3.5 text-right tabular-nums text-blue-700 font-semibold">
+                    <td className="px-5 py-3.5 text-right tabular-nums text-[#9A3412] font-semibold">
                       {d.claimed}
                     </td>
-                    <td className="px-5 py-3.5 text-right tabular-nums text-emerald-700 font-semibold">
+                    <td className="px-5 py-3.5 text-right tabular-nums text-[#166534] font-semibold">
                       {d.verified}
                     </td>
                     <td className="px-5 py-3.5 text-right tabular-nums">
                       <span
                         className={`font-semibold ${
-                          d.truthGap >= 2 ? "text-amber-700" : "text-slate-600"
+                          d.truthGap >= 2 ? "text-amber-700" : "text-[#44403C]"
                         }`}
                       >
                         {d.truthGap}
@@ -160,12 +160,12 @@ export default function OfficerRadarPage() {
                     </td>
                     <td className="px-5 py-3.5 text-right tabular-nums">
                       <span
-                        className={d.slaBreached > 0 ? "font-bold text-red-600" : "text-slate-500"}
+                        className={d.slaBreached > 0 ? "font-bold text-red-600" : "text-[#57534E]"}
                       >
                         {d.slaBreached}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right font-bold tabular-nums text-[#14243A]">
+                    <td className="px-5 py-3.5 text-right font-bold tabular-nums text-[#1C1917]">
                       {d.verifiedRate}%
                     </td>
                   </tr>

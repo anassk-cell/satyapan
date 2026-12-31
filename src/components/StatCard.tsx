@@ -4,24 +4,24 @@ import { cn } from "@/lib/utils";
 
 type Accent = "navy" | "blue" | "teal" | "amber" | "red" | "green" | "slate";
 
-const accentBorder: Record<Accent, string> = {
-  navy: "border-t-[#14243A]",
-  blue: "border-t-[#2563EB]",
-  teal: "border-t-[#0F9D8A]",
-  amber: "border-t-[#D97706]",
-  red: "border-t-[#DC2626]",
-  green: "border-t-[#16A34A]",
-  slate: "border-t-slate-400",
+const iconTone: Record<Accent, string> = {
+  navy: "text-[#1C1917]",
+  blue: "text-[#57534E]",
+  teal: "text-[#9A3412]",
+  amber: "text-[#92400E]",
+  red: "text-[#991B1B]",
+  green: "text-[#166534]",
+  slate: "text-[#78716C]",
 };
 
-const accentText: Record<Accent, string> = {
-  navy: "text-[#14243A]",
-  blue: "text-[#1D4ED8]",
-  teal: "text-[#0F9D8A]",
-  amber: "text-[#B45309]",
-  red: "text-[#DC2626]",
-  green: "text-[#15803D]",
-  slate: "text-slate-600",
+const valueTone: Record<Accent, string> = {
+  navy: "text-[#1C1917]",
+  blue: "text-[#1C1917]",
+  teal: "text-[#1C1917]",
+  amber: "text-[#92400E]",
+  red: "text-[#991B1B]",
+  green: "text-[#166534]",
+  slate: "text-[#1C1917]",
 };
 
 export function StatCard({
@@ -29,7 +29,7 @@ export function StatCard({
   value,
   sublabel,
   icon: Icon,
-  accent = "blue",
+  accent = "slate",
   highlight = false,
   className,
 }: {
@@ -44,21 +44,27 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "rounded-md border border-t-2 bg-white px-4 py-3.5 transition-colors",
-        accentBorder[accent],
-        highlight ? "border-amber-300 bg-amber-50/40" : "border-slate-200",
+        "rounded-md border bg-white px-4 py-3.5 transition-colors",
+        highlight
+          ? "border-[#9A3412]/60 bg-[#FDF8F5]"
+          : "border-[#DDD7CB] hover:border-[#B8B0A0]",
         className
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-600 leading-tight">{label}</p>
-        <Icon className={cn("h-4 w-4 shrink-0 opacity-75", accentText[accent])} />
+        <p className="text-xs font-medium text-[#57534E] leading-tight">{label}</p>
+        <Icon className={cn("h-4 w-4 shrink-0 opacity-80", iconTone[accent])} />
       </div>
-      <p className="mt-2 text-2xl font-bold tracking-tight text-[#14243A] tabular-nums">
+      <p
+        className={cn(
+          "mt-2 font-display text-2xl font-semibold tracking-tight tabular-nums",
+          highlight ? "text-[#9A3412]" : valueTone[accent]
+        )}
+      >
         {value}
       </p>
       {sublabel && (
-        <p className="mt-1 text-[11px] text-slate-500 leading-snug">{sublabel}</p>
+        <p className="mt-1 text-[11px] text-[#57534E] leading-snug">{sublabel}</p>
       )}
     </div>
   );

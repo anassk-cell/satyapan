@@ -90,7 +90,7 @@ export function ProgressTimeline({ complaint }: { complaint: Complaint }) {
               <span
                 className={cn(
                   "absolute left-[13px] top-7 bottom-0 w-0.5",
-                  completed ? "bg-[#0F9D8A]" : "bg-slate-200"
+                  completed ? "bg-[#9A3412]" : "bg-slate-200"
                 )}
               />
             )}
@@ -98,12 +98,12 @@ export function ProgressTimeline({ complaint }: { complaint: Complaint }) {
               className={cn(
                 "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition",
                 completed
-                  ? "border-[#0F9D8A] bg-[#0F9D8A] text-white"
+                  ? "border-[#9A3412] bg-[#9A3412] text-white"
                   : isAlertCurrent
                     ? "border-red-600 bg-red-600 text-white"
                     : isCurrent
-                      ? "border-[#2563EB] bg-blue-50 text-[#2563EB] ring-4 ring-blue-100"
-                      : "border-slate-200 bg-white text-slate-400"
+                      ? "border-[#9A3412] bg-[#EFECE5] text-[#9A3412] ring-4 ring-blue-100"
+                      : "border-[#DDD7CB] bg-white text-slate-400"
               )}
             >
               {completed ? (
@@ -128,7 +128,7 @@ export function ProgressTimeline({ complaint }: { complaint: Complaint }) {
                     isAlertCurrent
                       ? "text-red-700"
                       : completed || isCurrent
-                        ? "text-[#14243A]"
+                        ? "text-[#1C1917]"
                         : "text-slate-400"
                   )}
                 >
@@ -140,7 +140,7 @@ export function ProgressTimeline({ complaint }: { complaint: Complaint }) {
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-slate-500 leading-relaxed">
+              <p className="mt-0.5 text-xs text-[#57534E] leading-relaxed">
                 {st.log ? st.log.details : st.fallbackText}
               </p>
             </div>

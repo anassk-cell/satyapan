@@ -92,51 +92,51 @@ export default function FileComplaintPage() {
     return (
       <PortalShell portal="citizen">
         <div className="mx-auto max-w-2xl py-8">
-          <div className="rounded-2xl border border-emerald-200 bg-white p-8 shadow-sm text-center space-y-5">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-[#16A34A]">
+          <div className="rounded-md border border-[#B7D7C1] bg-white p-8 shadow-sm text-center space-y-5">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-[#166534]">
               <CheckCircle2 className="h-9 w-9" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#0F9D8A]">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#9A3412]">
                 Grievance Registered Successfully
               </p>
-              <h1 className="mt-1 text-3xl font-extrabold text-[#14243A] font-mono">
+              <h1 className="mt-1 text-3xl font-semibold font-display text-[#1C1917] font-mono">
                 {submitted.id}
               </h1>
-              <p className="mt-2 text-sm font-semibold text-slate-700">{submitted.title}</p>
+              <p className="mt-2 text-sm font-semibold text-[#292524]">{submitted.title}</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left rounded-md bg-[#F6F4EF] border border-[#DDD7CB] p-4 text-xs">
               <div>
                 <p className="text-slate-400 font-semibold uppercase">Assigned Department</p>
-                <p className="mt-0.5 font-bold text-[#14243A]">{submitted.departmentName}</p>
+                <p className="mt-0.5 font-bold text-[#1C1917]">{submitted.departmentName}</p>
               </div>
               <div>
                 <p className="text-slate-400 font-semibold uppercase">Expected SLA Window</p>
-                <p className="mt-0.5 font-bold text-[#2563EB] flex items-center gap-1">
+                <p className="mt-0.5 font-bold text-[#9A3412] flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" /> {selectedDept.slaHours} hours
                 </p>
               </div>
               <div>
                 <p className="text-slate-400 font-semibold uppercase">Current Status</p>
-                <p className="mt-0.5 font-bold text-slate-800">{submitted.status}</p>
+                <p className="mt-0.5 font-bold text-[#1C1917]">{submitted.status}</p>
               </div>
               <div>
                 <p className="text-slate-400 font-semibold uppercase">Verification Policy</p>
-                <p className="mt-0.5 font-bold text-[#0F9D8A]">Citizen confirmation required</p>
+                <p className="mt-0.5 font-bold text-[#9A3412]">Citizen confirmation required</p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <Link
                 href={`/citizen/complaints/${submitted.id}`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14243A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3352]"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#1C1917] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#292524]"
               >
                 Track {submitted.id} <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href={`/officer/complaints/${submitted.id}`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-[#14243A] hover:bg-slate-50"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#DDD7CB] bg-white px-5 py-2.5 text-sm font-bold text-[#1C1917] hover:bg-[#F6F4EF]"
               >
                 Open in Officer Portal
               </Link>
@@ -151,10 +151,10 @@ export default function FileComplaintPage() {
     <PortalShell portal="citizen">
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14243A]">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-display text-[#1C1917]">
             File a New Complaint
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#44403C]">
             Include an original site photograph and pin the exact location so repair proof can be
             verified against it later.
           </p>
@@ -162,15 +162,15 @@ export default function FileComplaintPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-700">
+            <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-700">
               {error}
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+          <div className="rounded-md border border-[#DDD7CB] bg-white p-6 shadow-xs space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Complaint Title *
                 </label>
                 <input
@@ -178,18 +178,18 @@ export default function FileComplaintPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Pothole near college road bus stop"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100 outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-blue-100 outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Category *
                 </label>
                 <select
                   value={category}
                   onChange={(e) => handleCategoryChange(e.target.value as ComplaintCategory)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#2563EB] outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm bg-white focus:border-[#9A3412] outline-none"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -200,13 +200,13 @@ export default function FileComplaintPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Assigned Department (Auto-routed)
                 </label>
                 <select
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#2563EB] outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm bg-white focus:border-[#9A3412] outline-none"
                 >
                   {DEPARTMENTS.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -217,13 +217,13 @@ export default function FileComplaintPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Ward / Locality *
                 </label>
                 <select
                   value={ward}
                   onChange={(e) => setWard(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#2563EB] outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm bg-white focus:border-[#9A3412] outline-none"
                 >
                   {WARDS.map((w) => (
                     <option key={w} value={w}>
@@ -234,13 +234,13 @@ export default function FileComplaintPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Urgency / Priority
                 </label>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as PriorityLevel)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#2563EB] outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm bg-white focus:border-[#9A3412] outline-none"
                 >
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
@@ -250,7 +250,7 @@ export default function FileComplaintPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Description of the Issue *
                 </label>
                 <textarea
@@ -258,22 +258,22 @@ export default function FileComplaintPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe size, severity, duration, and any safety risk to citizens..."
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100 outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-blue-100 outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Location Picker */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-md border border-[#DDD7CB] bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <MapPin className="h-5 w-5 text-[#2563EB]" />
-                <h2 className="text-base font-extrabold text-[#14243A]">
+                <MapPin className="h-5 w-5 text-[#9A3412]" />
+                <h2 className="text-base font-semibold font-display text-[#1C1917]">
                   Pin Exact Location on Map
                 </h2>
               </div>
-              <span className="font-mono text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+              <span className="font-mono text-xs font-semibold text-[#57534E] bg-[#EFECE5] px-2.5 py-1 rounded-md">
                 {picked.lat.toFixed(4)}, {picked.lng.toFixed(4)}
               </span>
             </div>
@@ -282,7 +282,7 @@ export default function FileComplaintPage() {
               value={locationAddress}
               onChange={(e) => setLocationAddress(e.target.value)}
               placeholder="Landmark / street address"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563EB] outline-none"
+              className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm focus:border-[#9A3412] outline-none"
             />
             <LeafletMap
               mode="picker"
@@ -292,23 +292,23 @@ export default function FileComplaintPage() {
               onPickLocation={(lat, lng) => setPicked({ lat, lng })}
               height="300px"
             />
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#57534E]">
               Click anywhere on the map to adjust the complaint pin. Your exact street address is
               never shown on the Public Dashboard.
             </p>
           </div>
 
           {/* Evidence Photo Upload */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-md border border-[#DDD7CB] bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2">
-              <Camera className="h-5 w-5 text-[#0F9D8A]" />
-              <h2 className="text-base font-extrabold text-[#14243A]">
+              <Camera className="h-5 w-5 text-[#9A3412]" />
+              <h2 className="text-base font-semibold font-display text-[#1C1917]">
                 Upload Original Photograph (&ldquo;Before&rdquo; Baseline)
               </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+              <div className="aspect-[16/10] rounded-md overflow-hidden border border-[#DDD7CB] bg-[#EFECE5]">
                 <img
                   src={photoUrl}
                   alt="Complaint baseline preview"
@@ -316,12 +316,12 @@ export default function FileComplaintPage() {
                 />
               </div>
               <div className="space-y-3">
-                <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center cursor-pointer hover:border-[#2563EB] hover:bg-blue-50/40 transition">
+                <label className="flex flex-col items-center justify-center rounded-md border-2 border-dashed border-[#C4BCB0] bg-[#F6F4EF] p-5 text-center cursor-pointer hover:border-[#9A3412] hover:bg-[#EFECE5]/40 transition">
                   <Upload className="h-6 w-6 text-slate-400" />
-                  <span className="mt-2 text-xs font-bold text-[#14243A]">
+                  <span className="mt-2 text-xs font-bold text-[#1C1917]">
                     Choose photo from device
                   </span>
-                  <span className="text-[11px] text-slate-500">JPG, PNG, or WEBP</span>
+                  <span className="text-[11px] text-[#57534E]">JPG, PNG, or WEBP</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -329,8 +329,8 @@ export default function FileComplaintPage() {
                     className="sr-only"
                   />
                 </label>
-                <div className="text-[11px] text-slate-500">
-                  <p className="font-semibold text-slate-700 mb-1">Or quick-fill sample photo:</p>
+                <div className="text-[11px] text-[#57534E]">
+                  <p className="font-semibold text-[#292524] mb-1">Or quick-fill sample photo:</p>
                   <div className="flex flex-wrap gap-1.5">
                     {["Roads and potholes", "Streetlights", "Garbage and sanitation", "Water supply", "Drainage"].map(
                       (cat) => (
@@ -338,7 +338,7 @@ export default function FileComplaintPage() {
                           key={cat}
                           type="button"
                           onClick={() => setPhotoUrl(getSamplePhotosForCategory(cat).before)}
-                          className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold hover:bg-slate-50 cursor-pointer"
+                          className="rounded-md border border-[#DDD7CB] bg-white px-2 py-1 text-[10px] font-semibold hover:bg-[#F6F4EF] cursor-pointer"
                         >
                           {cat.split(" ")[0]}
                         </button>
@@ -351,13 +351,13 @@ export default function FileComplaintPage() {
           </div>
 
           <div className="flex items-center justify-between gap-4 pt-2 flex-wrap">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#57534E]">
               Expected SLA response: <strong>{selectedDept.slaHours} hours</strong> • Verification
               remains in your hands.
             </p>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F9D8A] px-7 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#0B7D6E] transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-md bg-[#9A3412] px-7 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#7C2D12] transition cursor-pointer"
             >
               Submit Complaint &amp; Generate ID <ArrowRight className="h-4 w-4" />
             </button>

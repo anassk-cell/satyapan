@@ -11,6 +11,15 @@ build/
 # TypeScript
 *.tsbuildinfo
 
+# Python / Backend
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+*.db-*
+*.sqlite*
+
 # Environment & secrets
 .env
 .env.*

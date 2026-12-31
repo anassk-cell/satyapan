@@ -22,7 +22,10 @@ export function StatusBadge({
         size === "md" && "text-sm"
       )}
     >
-      <span className={cn("inline-flex rounded-full h-1.5 w-1.5 shrink-0", s.dot)} />
+      <span
+        aria-hidden="true"
+        className={cn("inline-flex rounded-full h-1.5 w-1.5 shrink-0", s.dot)}
+      />
       {status}
     </span>
   );
@@ -30,10 +33,10 @@ export function StatusBadge({
 
 export function PriorityBadge({ priority }: { priority: PriorityLevel }) {
   const map: Record<PriorityLevel, string> = {
-    Low: "text-slate-500",
-    Medium: "text-blue-700",
-    High: "text-amber-700",
-    Critical: "text-red-700 font-semibold",
+    Low: "text-[#57534E]",
+    Medium: "text-[#44403C]",
+    High: "text-[#92400E] font-semibold",
+    Critical: "text-[#991B1B] font-semibold",
   };
   return (
     <span className={cn("inline-flex items-center text-xs font-medium", map[priority])}>

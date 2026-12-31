@@ -2,47 +2,85 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme inline {
-  --color-navy: #14243A;
-  --color-navy-light: #1E3352;
-  --color-primary: #2563EB;
-  --color-primary-dark: #1D4ED8;
-  --color-teal: #0F9D8A;
-  --color-teal-dark: #0B7D6E;
+  /* Warm institutional civic palette (uiforgov-inspired, single accent) */
+  --color-ink: #1C1917;
+  --color-ink-soft: #292524;
+  --color-muted: #57534E;
+  --color-accent: #9A3412;
+  --color-accent-hover: #7C2D12;
   --color-surface: #FFFFFF;
-  --color-bg: #F5F7FA;
-  --color-ink: #1F2937;
-  --color-muted: #64748B;
-  --color-border: #E2E8F0;
-  --color-warning: #F59E0B;
-  --color-danger: #DC2626;
-  --color-success: #16A34A;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg: #F6F4EF;
+  --color-bg-subtle: #EFECE5;
+  --color-border: #DDD7CB;
+  --color-border-strong: #B8B0A0;
+  --color-success: #166534;
+  --color-warning: #92400E;
+  --color-danger: #991B1B;
+  --font-sans: var(--font-source-sans), "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-source-serif), "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  color-scheme: light;
+  --gov-bg: #F6F4EF;
+  --gov-surface: #FFFFFF;
+  --gov-subtle: #EFECE5;
+  --gov-ink: #1C1917;
+  --gov-muted: #57534E;
+  --gov-border: #DDD7CB;
+  --gov-accent: #9A3412;
+  --gov-accent-hover: #7C2D12;
+  --gov-success: #166534;
+  --gov-warning: #92400E;
+  --gov-danger: #991B1B;
 }
 
 html,
 body {
-  background-color: #F5F7FA;
-  color: #1F2937;
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--gov-bg);
+  color: var(--gov-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  text-align: start;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom subtle scrollbars */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Brand-matched native form controls */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--gov-accent);
+}
+
+/* Subtle warm scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: var(--gov-subtle);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 9999px;
+  background: #C4BCB0;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #9E9587;
 }
 
 /* Ensure Leaflet maps stay cleanly under fixed modals/headers */
@@ -51,21 +89,21 @@ body {
   font-family: inherit;
 }
 
-/* Smooth focus ring for accessibility */
+/* Crisp accessible focus ring */
 *:focus-visible {
-  outline: 2px solid #2563EB;
+  outline: 2px solid var(--gov-accent);
   outline-offset: 2px;
 }
 
-/* Subtle pulsing red border for urgent attention panels */
+/* Subtle pulsing brick border for urgent Needs attention panels */
 @keyframes pulse-border-red {
   0%, 100% {
-    border-color: rgba(220, 38, 38, 0.35);
-    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+    border-color: rgba(153, 27, 27, 0.35);
+    box-shadow: 0 0 0 0 rgba(153, 27, 27, 0);
   }
   50% {
-    border-color: rgba(220, 38, 38, 0.9);
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    border-color: rgba(153, 27, 27, 0.88);
+    box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.14);
   }
 }
 
@@ -76,6 +114,57 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pulse-border-red {
     animation: none;
-    border-color: rgba(220, 38, 38, 0.65);
+    border-color: rgba(153, 27, 27, 0.65);
+  }
+}
+
+/* Accessible warm skeleton shimmer (derived via oklab color-mix) */
+.skeleton[aria-busy="true"] {
+  --skeleton-tone: color-mix(in oklab, var(--gov-ink) 10%, var(--gov-surface));
+  --skeleton-highlight: color-mix(in oklab, var(--gov-surface) 82%, var(--gov-bg));
+}
+
+.skeleton[aria-busy="true"] .sk-bar,
+.skeleton[aria-busy="true"] .sk-block {
+  background-color: var(--skeleton-tone);
+  border-radius: 4px;
+  color: transparent;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes satyapan-shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  .skeleton[aria-busy="true"] .sk-bar,
+  .skeleton[aria-busy="true"] .sk-block {
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      var(--skeleton-highlight) 50%,
+      transparent 80%
+    );
+    background-size: 200% 100%;
+    background-attachment: fixed;
+    animation: satyapan-shimmer 1.8s linear infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton[aria-busy="true"] {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+  .skeleton[aria-busy="true"] .sk-bar,
+  .skeleton[aria-busy="true"] .sk-block {
+    forced-color-adjust: none;
+    background-image: none;
+    animation: none;
   }
 }

@@ -64,10 +64,10 @@ export default function OfficerComplaintsPage() {
     <PortalShell portal="officer">
       <div className="space-y-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14243A]">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-display text-[#1C1917]">
             Complaint Management
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#44403C]">
             Filter assigned complaints by lifecycle status or SLA risk and take action.
           </p>
         </div>
@@ -81,8 +81,8 @@ export default function OfficerComplaintsPage() {
                 onClick={() => setFilter(f)}
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   filter === f
-                    ? "bg-[#14243A] text-white"
-                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "bg-[#1C1917] text-white"
+                    : "bg-white border border-[#DDD7CB] text-[#44403C] hover:bg-[#F6F4EF]"
                 }`}
               >
                 {f}
@@ -96,16 +96,16 @@ export default function OfficerComplaintsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ID, title, ward..."
-              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs focus:border-[#2563EB] outline-none"
+              className="w-full rounded-md border border-[#DDD7CB] bg-white pl-9 pr-3 py-2 text-xs focus:border-[#9A3412] outline-none"
             />
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div className="rounded-md border border-[#DDD7CB] bg-white shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-[#EFECE5] bg-[#F6F4EF]/70 text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                   <th className="px-4 py-3">ID</th>
                   <th className="px-4 py-3">Title &amp; Category</th>
                   <th className="px-4 py-3">Location</th>
@@ -120,16 +120,16 @@ export default function OfficerComplaintsPage() {
                 {filtered.map((c) => {
                   const sla = formatRelativeSla(c.slaDeadline, isVerifiedStatus(c.status));
                   return (
-                    <tr key={c.id} className="hover:bg-slate-50/80 transition">
-                      <td className="px-4 py-3.5 font-mono font-bold text-[#2563EB] whitespace-nowrap">
+                    <tr key={c.id} className="hover:bg-[#F6F4EF]/80 transition">
+                      <td className="px-4 py-3.5 font-mono font-bold text-[#9A3412] whitespace-nowrap">
                         {c.id}
                       </td>
                       <td className="px-4 py-3.5 min-w-[210px]">
-                        <p className="font-bold text-[#14243A] text-sm">{c.title}</p>
-                        <p className="text-[11px] text-slate-500">{c.category}</p>
+                        <p className="font-bold text-[#1C1917] text-sm">{c.title}</p>
+                        <p className="text-[11px] text-[#57534E]">{c.category}</p>
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">{c.ward}</td>
-                      <td className="px-4 py-3.5 text-slate-500 whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-[#44403C] whitespace-nowrap">{c.ward}</td>
+                      <td className="px-4 py-3.5 text-[#57534E] whitespace-nowrap">
                         {formatDate(c.createdAt)}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
@@ -141,7 +141,7 @@ export default function OfficerComplaintsPage() {
                             ? "text-red-600"
                             : sla.urgent
                               ? "text-amber-600"
-                              : "text-slate-600"
+                              : "text-[#44403C]"
                         }`}
                       >
                         {sla.label}
@@ -152,7 +152,7 @@ export default function OfficerComplaintsPage() {
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <Link
                           href={`/officer/complaints/${c.id}`}
-                          className="rounded-lg bg-[#14243A] px-3 py-1.5 font-bold text-white hover:bg-[#1E3352] transition"
+                          className="rounded-lg bg-[#1C1917] px-3 py-1.5 font-bold text-white hover:bg-[#292524] transition"
                         >
                           Investigate
                         </Link>
@@ -162,7 +162,7 @@ export default function OfficerComplaintsPage() {
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-sm text-slate-500">
+                    <td colSpan={8} className="p-8 text-center text-sm text-[#57534E]">
                       No complaints match this filter.
                     </td>
                   </tr>

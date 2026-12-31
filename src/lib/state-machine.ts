@@ -111,60 +111,60 @@ export function getStatusBadgeStyle(status: ComplaintStatus): {
     case "Submitted":
     case "Received":
       return {
-        bg: "bg-slate-100",
-        text: "text-slate-700",
-        dot: "bg-slate-500",
-        border: "border-slate-200",
+        bg: "bg-[#EFECE5]",
+        text: "text-[#44403C]",
+        dot: "bg-[#78716C]",
+        border: "border-[#DDD7CB]",
       };
     case "Assigned":
       return {
-        bg: "bg-blue-50",
-        text: "text-blue-700",
-        dot: "bg-blue-500",
-        border: "border-blue-200",
+        bg: "bg-[#EFECE5]",
+        text: "text-[#292524]",
+        dot: "bg-[#57534E]",
+        border: "border-[#C4BCB0]",
       };
     case "In Progress":
       return {
-        bg: "bg-indigo-50",
-        text: "text-indigo-700",
-        dot: "bg-indigo-500",
-        border: "border-indigo-200",
+        bg: "bg-[#F5F2EC]",
+        text: "text-[#1C1917]",
+        dot: "bg-[#1C1917]",
+        border: "border-[#B8B0A0]",
       };
     case "Evidence Submitted":
       return {
-        bg: "bg-cyan-50",
-        text: "text-cyan-800",
-        dot: "bg-cyan-600",
-        border: "border-cyan-200",
+        bg: "bg-[#FDF8F5]",
+        text: "text-[#9A3412]",
+        dot: "bg-[#9A3412]",
+        border: "border-[#E6C9BC]",
       };
     case "Awaiting Citizen Verification":
       return {
-        bg: "bg-amber-50",
-        text: "text-amber-800",
-        dot: "bg-amber-500",
-        border: "border-amber-300",
+        bg: "bg-[#FEF7EC]",
+        text: "text-[#92400E]",
+        dot: "bg-[#B45309]",
+        border: "border-[#E9CFA0]",
       };
     case "Citizen Verified":
     case "Resolved After Re-verification":
       return {
-        bg: "bg-emerald-50",
-        text: "text-emerald-800",
-        dot: "bg-emerald-600",
-        border: "border-emerald-200",
+        bg: "bg-[#F0F7F2]",
+        text: "text-[#166534]",
+        dot: "bg-[#166534]",
+        border: "border-[#B7D7C1]",
       };
     case "Disputed / Reopened":
       return {
-        bg: "bg-rose-50",
-        text: "text-rose-800",
-        dot: "bg-rose-600",
-        border: "border-rose-200",
+        bg: "bg-[#FDF2F2]",
+        text: "text-[#991B1B]",
+        dot: "bg-[#991B1B]",
+        border: "border-[#E5B8B8]",
       };
     case "Escalated":
       return {
-        bg: "bg-red-100",
-        text: "text-red-900",
-        dot: "bg-red-600",
-        border: "border-red-300",
+        bg: "bg-[#FDF2F2]",
+        text: "text-[#7F1D1D]",
+        dot: "bg-[#7F1D1D]",
+        border: "border-[#D69E9E]",
       };
   }
 }

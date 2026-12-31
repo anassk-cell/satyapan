@@ -91,10 +91,10 @@ export default function SubmitEvidencePage() {
     return (
       <PortalShell portal="officer">
         <div className="py-16 text-center space-y-3">
-          <h1 className="text-2xl font-extrabold text-[#14243A]">Complaint Not Found</h1>
+          <h1 className="text-2xl font-semibold font-display text-[#1C1917]">Complaint Not Found</h1>
           <Link
             href="/officer/complaints"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#14243A] px-4 py-2 text-sm font-bold text-white"
+            className="inline-flex items-center gap-2 rounded-md bg-[#1C1917] px-4 py-2 text-sm font-bold text-white"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Queue
           </Link>
@@ -159,18 +159,18 @@ export default function SubmitEvidencePage() {
     return (
       <PortalShell portal="officer">
         <div className="mx-auto max-w-2xl py-8">
-          <div className="rounded-2xl border border-amber-200 bg-white p-8 shadow-sm text-center space-y-5">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-[#D97706]">
+          <div className="rounded-md border border-amber-200 bg-white p-8 shadow-sm text-center space-y-5">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-[#92400E]">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-amber-700">
                 Evidence Submitted — Closure Claimed, Not Yet Verified
               </p>
-              <h1 className="mt-1 text-2xl font-extrabold text-[#14243A]">
+              <h1 className="mt-1 text-2xl font-semibold font-display text-[#1C1917]">
                 {complaint.id} is Awaiting Citizen Verification
               </h1>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#44403C]">
                 Proposed CES: <strong>{liveCes.score}/100 ({liveCes.band})</strong>. Citizen has
                 been notified. The Public Truth Gap reflects this unverified closure until the
                 citizen confirms.
@@ -179,13 +179,13 @@ export default function SubmitEvidencePage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link
                 href={`/citizen/complaints/${complaint.id}/verify`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F9D8A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0B7D6E]"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#9A3412] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#7C2D12]"
               >
                 Open Citizen Verify Screen <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/public"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-[#14243A] hover:bg-slate-50"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#DDD7CB] bg-white px-5 py-2.5 text-sm font-bold text-[#1C1917] hover:bg-[#F6F4EF]"
               >
                 Check Public Truth Gap
               </Link>
@@ -202,7 +202,7 @@ export default function SubmitEvidencePage() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <Link
             href={`/officer/complaints/${complaint.id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#14243A]"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#44403C] hover:text-[#1C1917]"
           >
             <ArrowLeft className="h-4 w-4" /> Back to {complaint.id}
           </Link>
@@ -210,7 +210,7 @@ export default function SubmitEvidencePage() {
             <button
               type="button"
               onClick={() => applyPreset("strong")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#B7D7C1] bg-[#F0F7F2] px-3 py-1.5 text-[11px] font-bold text-[#166534] hover:bg-emerald-100 cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" /> Preset: Valid Proof
             </button>
@@ -226,13 +226,13 @@ export default function SubmitEvidencePage() {
 
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs font-bold text-[#2563EB]">{complaint.id}</span>
+            <span className="font-mono text-xs font-bold text-[#9A3412]">{complaint.id}</span>
             <StatusBadge status={complaint.status} size="xs" />
           </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#14243A]">
+          <h1 className="mt-1 text-2xl sm:text-3xl font-semibold font-display text-[#1C1917]">
             Submit Resolution Evidence
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#44403C]">
             Provide verifiable proof for <strong>{complaint.title}</strong>. CES updates live as
             you fill this form.
           </p>
@@ -241,15 +241,15 @@ export default function SubmitEvidencePage() {
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Form Fields */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+            <div className="rounded-md border border-[#DDD7CB] bg-white p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Action Taken *
                 </label>
                 <select
                   value={actionTaken}
                   onChange={(e) => setActionTaken(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#0F9D8A] outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm bg-white focus:border-[#9A3412] outline-none"
                 >
                   {OFFICER_ACTIONS.map((a) => (
                     <option key={a} value={a}>
@@ -260,31 +260,31 @@ export default function SubmitEvidencePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-[#292524] mb-1.5">
                   Resolution Description * ({remarks.trim().length} chars)
                 </label>
                 <textarea
                   rows={3}
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0F9D8A] outline-none"
+                  className="w-full rounded-md border border-[#C4BCB0] px-3.5 py-2.5 text-sm focus:border-[#9A3412] outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-bold text-[#292524] mb-1.5">
                     Completion Date &amp; Time
                   </label>
                   <input
                     type="datetime-local"
                     value={completedAt}
                     onChange={(e) => setCompletedAt(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-[#0F9D8A] outline-none"
+                    className="w-full rounded-md border border-[#C4BCB0] px-3 py-2 text-xs focus:border-[#9A3412] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-bold text-[#292524] mb-1.5">
                     Supporting Document (Optional)
                   </label>
                   <div className="relative">
@@ -294,7 +294,7 @@ export default function SubmitEvidencePage() {
                       value={supportingDocName}
                       onChange={(e) => setSupportingDocName(e.target.value)}
                       placeholder="WorkOrder_XXXX.pdf"
-                      className="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-2 text-xs focus:border-[#0F9D8A] outline-none"
+                      className="w-full rounded-md border border-[#C4BCB0] pl-8 pr-3 py-2 text-xs focus:border-[#9A3412] outline-none"
                     />
                   </div>
                 </div>
@@ -303,15 +303,15 @@ export default function SubmitEvidencePage() {
               {/* Photo Uploads */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-2">
-                  <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <p className="text-xs font-bold text-[#292524] flex items-center gap-1.5">
                     <Camera className="h-3.5 w-3.5 text-red-500" /> Before Photograph
                   </p>
                   <img
                     src={beforePhotoUrl}
                     alt="Before repair"
-                    className="aspect-[16/10] w-full rounded-xl object-cover border border-slate-200"
+                    className="aspect-[16/10] w-full rounded-md object-cover border border-[#DDD7CB]"
                   />
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#2563EB] cursor-pointer hover:underline">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9A3412] cursor-pointer hover:underline">
                     <Upload className="h-3.5 w-3.5" /> Replace before photo
                     <input
                       type="file"
@@ -323,15 +323,15 @@ export default function SubmitEvidencePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <p className="text-xs font-bold text-[#292524] flex items-center gap-1.5">
                     <Camera className="h-3.5 w-3.5 text-emerald-600" /> After Photograph *
                   </p>
                   <img
                     src={afterPhotoUrl}
                     alt="After repair"
-                    className="aspect-[16/10] w-full rounded-xl object-cover border border-slate-200"
+                    className="aspect-[16/10] w-full rounded-md object-cover border border-[#DDD7CB]"
                   />
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0F9D8A] cursor-pointer hover:underline">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9A3412] cursor-pointer hover:underline">
                     <Upload className="h-3.5 w-3.5" /> Upload after photo
                     <input
                       type="file"
@@ -345,17 +345,17 @@ export default function SubmitEvidencePage() {
 
               {/* Real dHash Comparison Readout + Simulated Telemetry */}
               {imageComparison && (
-                <div className="rounded-xl bg-teal-50/70 border border-teal-200 p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                <div className="rounded-md bg-[#FDF8F5]/70 border border-[#E6C9BC] p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-bold text-[#14243A]">
+                    <p className="font-bold text-[#1C1917]">
                       On-Device Perceptual Hash (dHash) Check
                     </p>
-                    <p className="text-[11px] text-slate-600 font-mono">
+                    <p className="text-[11px] text-[#44403C] font-mono">
                       Before: {imageComparison.beforeHash} • After: {imageComparison.afterHash}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 font-bold text-[#14243A] tabular-nums">
+                    <span className="rounded-full bg-white border border-[#DDD7CB] px-2.5 py-0.5 font-bold text-[#1C1917] tabular-nums">
                       {imageComparison.similarityPercent}% similar (d={imageComparison.hammingDistance})
                     </span>
                     {imageComparison.isNearDuplicate && (
@@ -373,13 +373,13 @@ export default function SubmitEvidencePage() {
               )}
 
               {/* Simulated EXIF/GPS Metadata Inspector */}
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-md bg-[#F6F4EF] border border-[#DDD7CB] p-4 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                   Simulated Photo Telemetry (Demo Testing)
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
+                    <label className="block font-semibold text-[#292524] mb-1">
                       GPS Offset from Site: <strong>{gpsDistanceMeters}m</strong>
                     </label>
                     <input
@@ -389,15 +389,15 @@ export default function SubmitEvidencePage() {
                       step={10}
                       value={gpsDistanceMeters}
                       onChange={(e) => setGpsDistanceMeters(Number(e.target.value))}
-                      className="w-full accent-[#0F9D8A]"
+                      className="w-full accent-[#9A3412]"
                     />
                   </div>
-                  <label className="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer pt-4">
+                  <label className="flex items-center gap-2 font-semibold text-[#292524] cursor-pointer pt-4">
                     <input
                       type="checkbox"
                       checked={metadataTimestampValid}
                       onChange={(e) => setMetadataTimestampValid(e.target.checked)}
-                      className="h-4 w-4 accent-[#0F9D8A]"
+                      className="h-4 w-4 accent-[#9A3412]"
                     />
                     EXIF timestamp matches work window
                   </label>
@@ -407,7 +407,7 @@ export default function SubmitEvidencePage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#14243A] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#1E3352] transition cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#1C1917] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#292524] transition cursor-pointer"
             >
               Submit Evidence &amp; Notify Citizen for Verification <ArrowRight className="h-4 w-4" />
             </button>
@@ -416,7 +416,7 @@ export default function SubmitEvidencePage() {
           {/* Live CES Preview Column */}
           <div className="lg:col-span-5 space-y-4">
             <CESCard ces={liveCes} />
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
               <strong>What happens next?</strong>
               <ul className="mt-1.5 space-y-1 list-disc pl-4">
                 <li>
