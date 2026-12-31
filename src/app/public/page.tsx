@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Download,
   FileText,
   Info,
   Lock,
@@ -41,6 +42,47 @@ export default function PublicDashboardPage() {
   const wards = computeWardBreakdown(state.complaints);
   const publicLedger = state.complaints.map(anonymizeForPublic);
 
+  const handleExportCsv = () => {
+    const headers = [
+      "Complaint ID",
+      "Category",
+      "Department",
+      "Ward (Approx)",
+      "Status",
+      "Priority",
+      "Filed Date",
+      "Claimed Closed",
+      "Verified Date",
+      "Reopen Count",
+      "CES Score",
+    ];
+    const escapeCell = (v: unknown) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const rows = publicLedger.map((r) => [
+      r.id,
+      r.category,
+      r.departmentName,
+      r.ward,
+      r.status,
+      r.priority,
+      r.createdAt,
+      r.claimedClosureAt ?? "",
+      r.verifiedAt ?? "",
+      r.reopenCount,
+      r.cesScore ?? "",
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map(escapeCell).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `satyapan-public-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const verifiedPct =
     m.officerClaimedClosures > 0
       ? Math.round((m.citizenVerifiedClosures / m.officerClaimedClosures) * 100)
@@ -57,44 +99,49 @@ export default function PublicDashboardPage() {
   return (
     <PortalShell portal="public">
       <div className="space-y-6">
-        {/* Header + Privacy Badge */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-[11px] font-bold text-[#0F9D8A] mb-2">
-              <Lock className="h-3 w-3" /> Open Access • Zero Personal Data Exposed
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#14243A]">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#14243A]">
               Public Transparency Dashboard
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Live comparison of officer-claimed closures versus citizen-verified resolutions
-              across municipal departments.
+              Officer-claimed closures compared against citizen-verified resolutions. No personal citizen data is published here.
             </p>
           </div>
-          <Link
-            href="/public/map"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14243A] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3352] transition shrink-0"
-          >
-            <MapPin className="h-4 w-4 text-[#2DD4BF]" /> Open Public Complaint Map
-          </Link>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#14243A] hover:bg-slate-50 transition cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-[#0F9D8A]" /> Export CSV
+            </button>
+            <Link
+              href="/public/map"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#14243A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E3352] transition"
+            >
+              <MapPin className="h-3.5 w-3.5" /> Complaint Map
+            </Link>
+          </div>
         </div>
 
         {/* Top 6 KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <StatCard
-            label="Total Received"
+            label="Total received"
             value={m.total}
             icon={FileText}
             accent="navy"
           />
           <StatCard
-            label="Officer-Claimed"
+            label="Officer-claimed"
             value={m.officerClaimedClosures}
             icon={ClipboardCheck}
             accent="blue"
           />
           <StatCard
-            label="Citizen-Verified"
+            label="Citizen-verified"
             value={m.citizenVerifiedClosures}
             icon={CheckCircle2}
             accent="green"
@@ -106,13 +153,13 @@ export default function PublicDashboardPage() {
             accent="red"
           />
           <StatCard
-            label="Pending / Active"
+            label="Open / active"
             value={m.pending + m.inProgress}
             icon={Clock}
             accent="slate"
           />
           <StatCard
-            label="Overall Truth Gap"
+            label="Truth gap"
             value={m.truthGap}
             icon={Scale}
             accent="amber"
@@ -120,47 +167,31 @@ export default function PublicDashboardPage() {
           />
         </div>
 
-        {/* Truth Gap Spotlight Card */}
-        <div className="rounded-2xl bg-[#14243A] text-white p-6 sm:p-7 shadow-md">
+        {/* Truth Gap Summary Panel */}
+        <div className="rounded-md border border-slate-200 bg-[#14243A] text-white p-5 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-teal-300">
-                Core Transparency Metric
+            <div className="lg:col-span-7 space-y-2.5">
+              <p className="text-xs font-medium text-slate-300">
+                Verification Gap
               </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                Truth Gap = Officer-Claimed − Citizen-Verified
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                {m.officerClaimedClosures} claimed − {m.citizenVerifiedClosures} verified ={" "}
+                <span className="text-amber-300 tabular-nums">{m.truthGap} unverified</span>
               </h2>
-              <div className="inline-flex flex-wrap items-center gap-3 rounded-xl bg-white/10 border border-white/15 px-4 py-3 font-mono text-sm sm:text-base">
-                <span className="text-blue-300 font-bold">
-                  {m.officerClaimedClosures} Claimed
-                </span>
-                <span className="text-slate-400">−</span>
-                <span className="text-emerald-300 font-bold">
-                  {m.citizenVerifiedClosures} Verified
-                </span>
-                <span className="text-slate-400">=</span>
-                <span className="text-amber-300 font-extrabold text-xl">
-                  {m.truthGap} Unverified
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-2xl flex items-start gap-2 pt-1">
-                <Info className="h-4 w-4 text-teal-300 shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-300 leading-relaxed max-w-2xl flex items-start gap-2 pt-0.5">
+                <Info className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
                 <span>
-                  This means <strong>{m.truthGap}</strong> claimed closure
-                  {m.truthGap === 1 ? " has" : "s have"} not yet been confirmed by citizens (
-                  {m.awaitingVerification} awaiting response, {m.disputedClosures} disputed). A
-                  Truth Gap does <em>not</em> automatically mean all {m.truthGap} were falsely
-                  closed — it proves transparency instead of assuming success.
+                  {m.awaitingVerification} awaiting citizen response and {m.disputedClosures} disputed. Silence never auto-closes a complaint.
                 </span>
               </p>
             </div>
 
-            <div className="lg:col-span-5 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-300">Composition of Claimed Closures</span>
-                <span className="text-emerald-300">{verifiedPct}% Verified</span>
+            <div className="lg:col-span-5 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-medium">
+                <span className="text-slate-300">Claimed closures breakdown</span>
+                <span className="text-emerald-300 tabular-nums">{verifiedPct}% verified</span>
               </div>
-              <div className="h-5 w-full rounded-full overflow-hidden flex bg-slate-800">
+              <div className="h-3 w-full rounded-sm overflow-hidden flex bg-slate-800">
                 <div
                   className="bg-[#16A34A] transition-all duration-500"
                   style={{ width: `${verifiedPct}%` }}
@@ -177,18 +208,15 @@ export default function PublicDashboardPage() {
                   title={`Disputed: ${disputedPct}%`}
                 />
               </div>
-              <div className="flex flex-wrap gap-4 text-[11px] text-slate-300">
+              <div className="flex flex-wrap gap-4 text-[11px] text-slate-300 tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> Verified (
-                  {m.citizenVerifiedClosures})
+                  <span className="h-2 w-2 rounded-xs bg-[#16A34A]" /> Verified ({m.citizenVerifiedClosures})
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" /> Awaiting (
-                  {m.awaitingVerification})
+                  <span className="h-2 w-2 rounded-xs bg-[#F59E0B]" /> Awaiting ({m.awaitingVerification})
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" /> Disputed (
-                  {m.disputedClosures})
+                  <span className="h-2 w-2 rounded-xs bg-[#DC2626]" /> Disputed ({m.disputedClosures})
                 </span>
               </div>
             </div>
@@ -197,56 +225,56 @@ export default function PublicDashboardPage() {
 
         {/* Analytics Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-extrabold text-[#14243A] mb-1">
+          <div className="lg:col-span-7 rounded-md border border-slate-200 bg-white p-5">
+            <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
               Department-wise Comparison
             </h2>
             <p className="text-xs text-slate-500 mb-4">
-              Officer-claimed closures vs. citizen-verified closures vs. disputed items.
+              Officer-claimed closures vs. citizen-verified resolutions vs. disputed items.
             </p>
             <DepartmentComparisonChart data={deptRows} />
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-extrabold text-[#14243A] mb-1">
+          <div className="lg:col-span-5 rounded-md border border-slate-200 bg-white p-5">
+            <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
               Complaint Categories
             </h2>
             <p className="text-xs text-slate-500 mb-4">
-              Volume received vs. verified fixes by civic category.
+              Volume received vs. verified fixes by category.
             </p>
             <CategoryBarChart data={categories} />
           </div>
         </div>
 
         {/* Analytics Charts Row 2 */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-extrabold text-[#14243A] mb-1">
-              Monthly Grievance &amp; Verification Trends
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-8 rounded-md border border-slate-200 bg-white p-5">
+            <h2 className="text-sm font-bold text-[#14243A] mb-0.5">
+              Monthly Activity
             </h2>
             <p className="text-xs text-slate-500 mb-4">
-              Dec (Live) reflects real-time actions taken during this session.
+              Computed directly from complaint record timestamps.
             </p>
             <MonthlyTrendsChart data={monthly} />
           </div>
 
-          <div className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-extrabold text-[#14243A] mb-3">
-              Location-wise Distribution
+          <div className="lg:col-span-4 rounded-md border border-slate-200 bg-white p-5">
+            <h2 className="text-sm font-bold text-[#14243A] mb-3">
+              Wards
             </h2>
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {wards.map((w) => (
                 <div
                   key={w.ward}
                   className="flex items-center justify-between text-xs border-b border-slate-100 pb-2 last:border-0"
                 >
                   <div>
-                    <p className="font-bold text-[#14243A]">{w.ward}</p>
-                    <p className="text-[10px] text-slate-500">
-                      {w.verified} verified • {w.disputed} disputed
+                    <p className="font-semibold text-[#14243A]">{w.ward}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {w.verified} verified · {w.disputed} disputed
                     </p>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-extrabold text-[#14243A] tabular-nums">
+                  <span className="font-bold text-[#14243A] tabular-nums">
                     {w.total}
                   </span>
                 </div>
@@ -256,51 +284,51 @@ export default function PublicDashboardPage() {
         </div>
 
         {/* Anonymized Transparency Ledger */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-          <div className="border-b border-slate-100 px-5 py-4 flex items-center justify-between flex-wrap gap-2">
+        <div className="rounded-md border border-slate-200 bg-white overflow-hidden">
+          <div className="border-b border-slate-200 px-5 py-3.5 flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[#14243A]">
-                Anonymized Public Grievance Ledger
+              <h2 className="text-sm font-bold text-[#14243A]">
+                Public Grievance Ledger
               </h2>
               <p className="text-xs text-slate-500">
-                Personal names, mobile numbers, emails, and exact street addresses are excluded.
+                Names, phone numbers, emails, and exact street addresses are excluded.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-[#0F9D8A]">
-              <Lock className="h-3 w-3" /> PII Redacted
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+              <Lock className="h-3.5 w-3.5 text-[#0F9D8A]" /> PII excluded
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
-                  <th className="px-5 py-3">Complaint ID</th>
-                  <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Department</th>
-                  <th className="px-5 py-3">Ward (Approx.)</th>
-                  <th className="px-5 py-3">Filed</th>
-                  <th className="px-5 py-3">CES Flag</th>
-                  <th className="px-5 py-3">Status</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th className="px-4 py-2.5">ID</th>
+                  <th className="px-4 py-2.5">Category</th>
+                  <th className="px-4 py-2.5">Department</th>
+                  <th className="px-4 py-2.5">Ward</th>
+                  <th className="px-4 py-2.5">Filed</th>
+                  <th className="px-4 py-2.5">CES</th>
+                  <th className="px-4 py-2.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {publicLedger.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-mono font-bold text-[#2563EB]">{row.id}</td>
-                    <td className="px-5 py-3 font-semibold text-[#14243A]">{row.category}</td>
-                    <td className="px-5 py-3 text-slate-600">{row.departmentName}</td>
-                    <td className="px-5 py-3 text-slate-600">{row.ward}</td>
-                    <td className="px-5 py-3 text-slate-500">{formatDate(row.createdAt)}</td>
-                    <td className="px-5 py-3 tabular-nums">
+                    <td className="px-4 py-2.5 font-mono font-semibold text-[#1D4ED8] whitespace-nowrap">{row.id}</td>
+                    <td className="px-4 py-2.5 font-medium text-[#14243A] whitespace-nowrap">{row.category}</td>
+                    <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{row.departmentName}</td>
+                    <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{row.ward}</td>
+                    <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDate(row.createdAt)}</td>
+                    <td className="px-4 py-2.5 tabular-nums font-semibold whitespace-nowrap">
                       {row.cesScore !== null ? (
                         <span
-                          className={`rounded px-2 py-0.5 font-bold ${
+                          className={
                             row.cesScore >= 80
-                              ? "bg-emerald-50 text-emerald-700"
+                              ? "text-emerald-700"
                               : row.cesScore >= 55
-                                ? "bg-amber-50 text-amber-800"
-                                : "bg-red-50 text-red-700"
-                          }`}
+                                ? "text-amber-700"
+                                : "text-red-700"
+                          }
                         >
                           {row.cesScore}/100
                         </span>
@@ -308,7 +336,7 @@ export default function PublicDashboardPage() {
                         <span className="text-slate-400">—</span>
                       )}
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-4 py-2.5 whitespace-nowrap">
                       <StatusBadge status={row.status} size="xs" />
                     </td>
                   </tr>

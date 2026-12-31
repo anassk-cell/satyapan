@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -14,6 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import { calculateCES } from "@/lib/ces";
+import { compareBeforeAfterImages, type ImageComparisonResult } from "@/lib/image-verify";
 import { useStore } from "@/lib/store";
 import { OFFICER_ACTIONS } from "@/lib/types";
 import { PortalShell } from "@/components/PortalShell";
@@ -23,7 +24,6 @@ import { getSamplePhotosForCategory } from "@/lib/utils";
 
 export default function SubmitEvidencePage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const { getComplaint, submitEvidence } = useStore();
   const complaint = getComplaint(params.id);
 
@@ -41,7 +41,23 @@ export default function SubmitEvidencePage() {
   );
   const [gpsDistanceMeters, setGpsDistanceMeters] = useState(18);
   const [metadataTimestampValid, setMetadataTimestampValid] = useState(true);
+  const [imageComparison, setImageComparison] = useState<ImageComparisonResult | null>(null);
   const [submittedDone, setSubmittedDone] = useState(false);
+
+  const safeCompletedIso = useMemo(() => {
+    const parsed = new Date(completedAt);
+    return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+  }, [completedAt]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void compareBeforeAfterImages(beforePhotoUrl, afterPhotoUrl).then((result) => {
+      if (!cancelled) setImageComparison(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [beforePhotoUrl, afterPhotoUrl]);
 
   const liveCes = useMemo(() => {
     if (!complaint) return null;
@@ -53,8 +69,10 @@ export default function SubmitEvidencePage() {
       supportingDocName,
       gpsDistanceMeters,
       metadataTimestampValid,
-      completedAt: new Date(completedAt).toISOString(),
+      completedAt: safeCompletedIso,
       complaintCreatedAt: complaint.createdAt,
+      imageHammingDistance: imageComparison?.hammingDistance ?? null,
+      imageSimilarityPercent: imageComparison?.similarityPercent ?? null,
     });
   }, [
     complaint,
@@ -65,7 +83,8 @@ export default function SubmitEvidencePage() {
     supportingDocName,
     gpsDistanceMeters,
     metadataTimestampValid,
-    completedAt,
+    safeCompletedIso,
+    imageComparison,
   ]);
 
   if (!complaint || !liveCes) {
@@ -125,9 +144,11 @@ export default function SubmitEvidencePage() {
       beforePhotoUrl,
       afterPhotoUrl,
       supportingDocName: supportingDocName.trim() || undefined,
-      completedAt: new Date(completedAt).toISOString(),
+      completedAt: safeCompletedIso,
       gpsDistanceMeters,
       metadataTimestampValid,
+      imageHammingDistance: imageComparison?.hammingDistance ?? null,
+      imageSimilarityPercent: imageComparison?.similarityPercent ?? null,
     });
     if (res.ok) {
       setSubmittedDone(true);
@@ -321,6 +342,35 @@ export default function SubmitEvidencePage() {
                   </label>
                 </div>
               </div>
+
+              {/* Real dHash Comparison Readout + Simulated Telemetry */}
+              {imageComparison && (
+                <div className="rounded-xl bg-teal-50/70 border border-teal-200 p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-[#14243A]">
+                      On-Device Perceptual Hash (dHash) Check
+                    </p>
+                    <p className="text-[11px] text-slate-600 font-mono">
+                      Before: {imageComparison.beforeHash} • After: {imageComparison.afterHash}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 font-bold text-[#14243A] tabular-nums">
+                      {imageComparison.similarityPercent}% similar (d={imageComparison.hammingDistance})
+                    </span>
+                    {imageComparison.isNearDuplicate && (
+                      <span className="rounded-full bg-red-100 px-2.5 py-0.5 font-bold text-red-700">
+                        Near-duplicate!
+                      </span>
+                    )}
+                    {imageComparison.isUnrelatedScene && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-bold text-amber-800">
+                        Scene mismatch
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Simulated EXIF/GPS Metadata Inspector */}
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">

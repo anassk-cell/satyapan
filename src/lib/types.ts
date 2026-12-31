@@ -97,6 +97,8 @@ export interface AuditLog {
   actorRole: UserRole | "system";
   timestamp: string;
   details: string;
+  prevHash?: string;
+  hash?: string;
 }
 
 export interface Complaint {

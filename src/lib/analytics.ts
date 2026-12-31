@@ -155,22 +155,48 @@ export function computeStatusDistribution(complaints: Complaint[]) {
 }
 
 export function computeMonthlyTrends(complaints: Complaint[]) {
-  const m = computeMetrics(complaints);
-  // Realistic historical 5-month synthetic baseline + live current month (Dec) tied directly to live state!
-  return [
-    { month: "Jul", received: 42, claimed: 36, verified: 26, truthGap: 10 },
-    { month: "Aug", received: 49, claimed: 41, verified: 31, truthGap: 10 },
-    { month: "Sep", received: 55, claimed: 48, verified: 37, truthGap: 11 },
-    { month: "Oct", received: 47, claimed: 43, verified: 34, truthGap: 9 },
-    { month: "Nov", received: 52, claimed: 45, verified: 38, truthGap: 7 },
-    {
-      month: "Dec (Live)",
-      received: m.total,
-      claimed: m.officerClaimedClosures,
-      verified: m.citizenVerifiedClosures,
-      truthGap: m.truthGap,
-    },
-  ];
+  const buckets = new Map<
+    string,
+    { sortKey: string; month: string; received: number; claimed: number; verified: number; truthGap: number }
+  >();
+
+  const getBucket = (iso: string) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return null;
+    const year = d.getFullYear();
+    const monthIdx = d.getMonth();
+    const sortKey = `${year}-${String(monthIdx + 1).padStart(2, "0")}`;
+    const label = d.toLocaleString("en-IN", { month: "short", year: "2-digit" });
+    if (!buckets.has(sortKey)) {
+      buckets.set(sortKey, { sortKey, month: label, received: 0, claimed: 0, verified: 0, truthGap: 0 });
+    }
+    return buckets.get(sortKey)!;
+  };
+
+  for (const c of complaints) {
+    const createdBucket = getBucket(c.createdAt);
+    if (createdBucket) createdBucket.received += 1;
+
+    if (c.claimedClosureAt || isClaimedClosedStatus(c.status)) {
+      const claimedBucket = getBucket(c.claimedClosureAt ?? c.updatedAt);
+      if (claimedBucket) claimedBucket.claimed += 1;
+    }
+
+    if (isVerifiedStatus(c.status)) {
+      const verifiedBucket = getBucket(c.verifiedAt ?? c.updatedAt);
+      if (verifiedBucket) verifiedBucket.verified += 1;
+    }
+  }
+
+  return Array.from(buckets.values())
+    .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+    .map(({ month, received, claimed, verified }) => ({
+      month,
+      received,
+      claimed,
+      verified,
+      truthGap: Math.max(0, claimed - verified),
+    }));
 }
 
 export function computeWardBreakdown(complaints: Complaint[]) {

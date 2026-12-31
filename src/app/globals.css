@@ -56,3 +56,26 @@ body {
   outline: 2px solid #2563EB;
   outline-offset: 2px;
 }
+
+/* Subtle pulsing red border for urgent attention panels */
+@keyframes pulse-border-red {
+  0%, 100% {
+    border-color: rgba(220, 38, 38, 0.35);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+  50% {
+    border-color: rgba(220, 38, 38, 0.9);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+  }
+}
+
+.pulse-border-red {
+  animation: pulse-border-red 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-border-red {
+    animation: none;
+    border-color: rgba(220, 38, 38, 0.65);
+  }
+}

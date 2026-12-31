@@ -175,12 +175,12 @@ export function PortalShell({
         </main>
 
         <footer className="border-t border-slate-200 bg-white py-5 mt-8">
-          <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+          <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
             <p>
-              <strong>SATYAPAN</strong> — Proof Before Closure • Team Reality Breakers • INCursion 2027 (Track 4: GW-3 Glass Wall)
+              <strong className="text-[#14243A]">SATYAPAN</strong> — Proof Before Closure
             </p>
-            <p className="text-[#0F9D8A] font-semibold">
-              Public View: Zero personal citizen information exposed
+            <p className="text-slate-500">
+              Citizen names, phone numbers, and exact addresses are omitted from public views.
             </p>
           </div>
         </footer>
@@ -230,25 +230,23 @@ export function PortalShell({
           </button>
         </div>
 
-        {/* Role badge */}
-        <div className="px-4 pt-4">
-          <div
+        {/* Role label */}
+        <div className="px-5 pt-4 pb-1">
+          <p
             className={cn(
-              "rounded-lg px-3 py-2 text-xs font-semibold flex items-center gap-2",
-              isOfficer
-                ? "bg-white/10 text-teal-200"
-                : "bg-blue-50 text-[#2563EB]"
+              "text-xs font-medium flex items-center gap-2",
+              isOfficer ? "text-slate-300" : "text-slate-500"
             )}
           >
             {isOfficer ? (
-              <Building2 className="h-4 w-4 shrink-0" />
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-teal-300" />
             ) : (
-              <UserCheck className="h-4 w-4 shrink-0" />
+              <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
             )}
             <span className="truncate">
-              {isOfficer ? "Officer Accountability Portal" : "Citizen Portal"}
+              {isOfficer ? "Officer Portal" : "Citizen Portal"}
             </span>
-          </div>
+          </p>
         </div>
 
         {/* Nav links */}
@@ -270,10 +268,10 @@ export function PortalShell({
                   "flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition",
                   isOfficer
                     ? active
-                      ? "bg-[#0F9D8A] text-white shadow-sm"
+                      ? "bg-white/15 text-white"
                       : "text-slate-300 hover:bg-white/10 hover:text-white"
                     : active
-                      ? "bg-[#14243A] text-white shadow-sm"
+                      ? "bg-[#14243A] text-white"
                       : "text-slate-600 hover:bg-slate-100 hover:text-[#14243A]"
                 )}
               >
@@ -284,10 +282,10 @@ export function PortalShell({
                 {item.badge && item.badge > 0 ? (
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                      "rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums",
                       isOfficer
-                        ? "bg-red-500 text-white"
-                        : "bg-amber-400 text-[#14243A]"
+                        ? "bg-white/15 text-slate-100"
+                        : "bg-slate-100 text-slate-700"
                     )}
                   >
                     {item.badge}
@@ -328,10 +326,10 @@ export function PortalShell({
             <Link
               href="/public"
               className={cn(
-                "rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-center transition",
+                "rounded-md px-2.5 py-1.5 text-[11px] font-medium text-center transition",
                 isOfficer
-                  ? "bg-teal-500/20 text-teal-200 hover:bg-teal-500/30"
-                  : "bg-teal-50 text-[#0F9D8A] hover:bg-teal-100"
+                  ? "bg-white/10 text-slate-200 hover:bg-white/20"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               )}
             >
               Public Stats
